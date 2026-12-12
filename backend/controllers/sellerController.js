@@ -91,12 +91,12 @@ async function getSellerDashboard(req, res) {
       seller,
       certificate: seller.kyc_status === 'verified'
         ? {
-            license_number: seller.license_number,
-            store_name: seller.store_name,
-            artisan_name: seller.artisan_name,
-            registered_state: seller.registered_state,
-            verified_at: seller.verified_at
-          }
+          license_number: seller.license_number,
+          store_name: seller.store_name,
+          artisan_name: seller.artisan_name,
+          registered_state: seller.registered_state,
+          verified_at: seller.verified_at
+        }
         : null,
       products,
       orders,
@@ -209,14 +209,17 @@ async function submitKyc(req, res) {
 
 /**
  * POST /api/seller/upload-image
- * Saves an uploaded product image to public/images/uploads and returns its public URL.
+ * Converts the uploaded image buffer to a base64 data URL so it persists
+ * in the database (Render free tier has an ephemeral filesystem).
  */
 async function uploadSellerImage(req, res) {
   try {
-    if (!req.file) {
+    if (!req.file || !req.file.buffer) {
       return res.status(400).json({ success: false, message: 'No image file provided.' });
     }
-    const imageUrl = `/images/uploads/${req.file.filename}`;
+    const mime = req.file.mimetype || 'image/jpeg';
+    const b64 = req.file.buffer.toString('base64');
+    const imageUrl = `data:${mime};base64,${b64}`;
     return res.status(200).json({ success: true, imageUrl, message: 'Image uploaded successfully.' });
   } catch (error) {
     console.error('Upload Seller Image Error:', error);
