@@ -112,9 +112,7 @@
         <div id="upiDemoPanel" class="payment-subpanel">
           <strong style="color:var(--maroon);">📱 UPI Transaction Simulator</strong>
           <div style="display:flex; gap:1rem; align-items:center; margin-top:0.65rem; flex-wrap:wrap;">
-            <div style="width:92px; height:92px; background:#FFF; border:2px solid var(--maroon); border-radius:8px; display:grid; place-items:center; font-size:0.72rem; text-align:center; padding:0.35rem; font-weight:700;">
-              [DEMO UPI QR]<br />heritagekart@sbi
-            </div>
+            <div id="upiQrBox" style="background:#FFF; padding:8px; border:2px solid var(--maroon); border-radius:8px;"></div>
             <div style="flex:1; min-width:200px;">
               <label style="font-size:0.82rem; font-weight:700;">Enter UPI ID / VPA</label>
               <input id="upiIdInput" type="text" class="form-control" value="aarav@okhdfcbank" placeholder="yourname@okaxis" />
@@ -201,6 +199,7 @@
 
   <div id="toast" class="toast-box"></div>
   <script src="js/api.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script src="js/checkout.js"></script>
 </body>
 </html>

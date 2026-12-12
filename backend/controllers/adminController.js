@@ -369,7 +369,7 @@ async function resetProject(req, res) {
     await connection.beginTransaction();
 
     // Children first. Users, sellers, coupons, banners and states are kept.
-    const tables = ['ticket_messages', 'support_tickets', 'return_requests', 'reviews',
+    const tables = ['payment_transactions', 'ticket_messages', 'support_tickets', 'return_requests', 'reviews',
       'order_items', 'fraud_alerts', 'withdrawals', 'orders', 'cart', 'wishlists',
       'products', 'notifications', 'audit_logs'];
     for (const table of tables) {

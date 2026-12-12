@@ -325,3 +325,26 @@ function renderTelemetry(logs) {
     )
     .join('');
 }
+
+async function loadTransactions() {
+  const body = document.getElementById('txnTable');
+  try {
+    const { transactions } = await apiRequest('/finops/transactions');
+    body.innerHTML = transactions.map((t) => `
+      <tr>
+        <td>${new Date(t.created_at).toLocaleString('en-IN')}</td>
+        <td>${escapeHTML(t.name || 'Deleted user')}<br /><small>${escapeHTML(t.email || '')}</small></td>
+        <td>${escapeHTML(t.method)}</td>
+        <td>${formatINR(t.amount)}</td>
+        <td><span class="badge ${t.status === 'SUCCESS' ? 'badge-verified' : 'badge-danger'}">${escapeHTML(t.status)}</span></td>
+        <td>${escapeHTML(t.reference || t.reason || '')}</td>
+      </tr>`).join('') || '<tr><td colspan="6">No transactions yet.</td></tr>';
+  } catch (err) {
+    body.innerHTML = `<tr><td colspan="6">${escapeHTML(err.message)}</td></tr>`;
+  }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  loadTransactions();
+  document.querySelector('[data-tab="finTxnTab"]')?.addEventListener('click', loadTransactions);
+});

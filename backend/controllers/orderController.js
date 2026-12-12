@@ -235,6 +235,12 @@ async function placeOrder(req, res) {
       details: `Order ${orderCode} placed for ₹${finalTotal} via ${paymentMethod}`
     });
 
+    if (paymentMethod !== 'Cash on Delivery') {
+      await require('../utils/auditHelper').recordPayment(connection, {
+        user: req.user, amount: finalTotal, method: paymentMethod, status: 'SUCCESS', reference: paymentId
+      });
+    }
+
     await connection.commit();
     connection.release();
 

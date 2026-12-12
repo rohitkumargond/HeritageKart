@@ -104,6 +104,19 @@ async function testDatabaseConnection() {
       );
     }
 
+    await connection.query(`
+      CREATE TABLE IF NOT EXISTS payment_transactions (
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        user_id INT NOT NULL,
+        amount DECIMAL(10,2) NOT NULL,
+        method VARCHAR(20) NOT NULL,
+        status VARCHAR(10) NOT NULL,
+        reference VARCHAR(60) DEFAULT '',
+        reason VARCHAR(255) DEFAULT '',
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      )
+    `);
+
     connection.release();
   } catch (error) {
     console.error('❌ MySQL connection failed:', error.message);

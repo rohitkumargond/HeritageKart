@@ -37,6 +37,7 @@
       <button type="button" class="portal-tab" data-tab="finPayoutTab">Payouts</button>
       <button type="button" class="portal-tab" data-tab="finReturnsTab">Returns</button>
       <button type="button" class="portal-tab" data-tab="finTelTab">Logs</button>
+      <button type="button" class="portal-tab" data-tab="finTxnTab">Transactions</button>
     </div>
 
     <section id="finFraudTab" class="tab-panel"><div id="fraudAlertsList"></div></section>
@@ -52,6 +53,15 @@
             <tbody id="finTelemetryBody"></tbody>
           </table>
         </div>
+      </div>
+    </section>
+    <section id="finTxnTab" class="tab-panel hidden">
+      <div class="card-panel" style="overflow-x:auto;">
+        <h2 style="margin-bottom:0.8rem;">Payment Transactions</h2>
+        <table style="width:100%; text-align:left;">
+          <thead><tr><th>Date</th><th>Buyer</th><th>Method</th><th>Amount</th><th>Status</th><th>Reference / Reason</th></tr></thead>
+          <tbody id="txnTable"></tbody>
+        </table>
       </div>
     </section>
   </main>

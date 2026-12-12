@@ -39,3 +39,17 @@ module.exports = {
   logAudit,
   pushNotification
 };
+
+// Saves a demo payment attempt and notifies FinOps with the buyer's name
+module.exports.recordPayment = async (db, { user, amount, method, status, reference = '', reason = '' }) => {
+  await db.query(
+    'INSERT INTO payment_transactions (user_id, amount, method, status, reference, reason) VALUES (?, ?, ?, ?, ?, ?)',
+    [user.id, amount, method, status, reference, reason]
+  );
+  await module.exports.pushNotification(db, {
+    targetRole: 'finops',
+    type: 'payment',
+    title: `Payment ${status}: ${user.name}`.slice(0, 140),
+    message: `${user.name} • ${method} • ₹${amount} ${reason || reference}`
+  });
+};
