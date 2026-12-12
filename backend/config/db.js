@@ -117,6 +117,15 @@ async function testDatabaseConnection() {
       )
     `);
 
+    await connection.query(`
+      CREATE TABLE IF NOT EXISTS uploaded_files (
+        id CHAR(32) PRIMARY KEY,
+        mime VARCHAR(60) NOT NULL,
+        data LONGBLOB NOT NULL,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      )
+    `);
+
     connection.release();
   } catch (error) {
     console.error('❌ MySQL connection failed:', error.message);

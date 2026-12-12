@@ -209,17 +209,14 @@ async function submitKyc(req, res) {
 
 /**
  * POST /api/seller/upload-image
- * Converts the uploaded image buffer to a base64 data URL so it persists
- * in the database (Render free tier has an ephemeral filesystem).
+ * Saves the uploaded image in the database and returns its short /media URL.
  */
 async function uploadSellerImage(req, res) {
   try {
     if (!req.file || !req.file.buffer) {
       return res.status(400).json({ success: false, message: 'No image file provided.' });
     }
-    const mime = req.file.mimetype || 'image/jpeg';
-    const b64 = req.file.buffer.toString('base64');
-    const imageUrl = `data:${mime};base64,${b64}`;
+    const imageUrl = await require('../utils/mediaStore').saveFile(req.file);
     return res.status(200).json({ success: true, imageUrl, message: 'Image uploaded successfully.' });
   } catch (error) {
     console.error('Upload Seller Image Error:', error);

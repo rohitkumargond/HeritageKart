@@ -24,7 +24,7 @@ const { verifyToken, requireRoles } = require('../middleware/authMiddleware');
 router.use(verifyToken, requireRoles('seller'));
 
 // Use memory storage so images survive Render ephemeral filesystem.
-// Images are converted to base64 data URLs and stored in the database.
+// The files are then saved in the database (see utils/mediaStore.js).
 const storage = multer.memoryStorage();
 
 const upload = multer({
@@ -43,17 +43,17 @@ const upload = multer({
 
 router.post('/upload-image', upload.single('image'), uploadSellerImage);
 
-router.post('/upload-kyc-proofs', upload.array('proofs', 5), (req, res) => {
+router.post('/upload-kyc-proofs', upload.array('proofs', 5), async (req, res) => {
   if (!req.files || req.files.length === 0) {
     return res.status(400).json({ success: false, message: 'Please upload at least one proof image.' });
   }
-  // Convert each file buffer to a persistent base64 data URL
-  const urls = req.files.map((f) => {
-    const mime = f.mimetype || 'image/jpeg';
-    const b64 = f.buffer.toString('base64');
-    return `data:${mime};base64,${b64}`;
-  });
-  return res.status(200).json({ success: true, proofUrls: urls });
+  try {
+    const urls = await Promise.all(req.files.map(require('../utils/mediaStore').saveFile));
+    return res.status(200).json({ success: true, proofUrls: urls });
+  } catch (error) {
+    console.error('KYC Upload Error:', error);
+    return res.status(500).json({ success: false, message: 'Failed to upload proofs.' });
+  }
 });
 
 router.get('/dashboard', getSellerDashboard);

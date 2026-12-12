@@ -27,6 +27,9 @@ app.use(cors());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
+// Uploaded images are served from the database
+app.get('/media/:id', require('./utils/mediaStore').serveFile);
+
 // Static Public Assets & Frontend HTML/CSS/JS
 app.use(express.static(path.join(__dirname, '..', 'public')));
 

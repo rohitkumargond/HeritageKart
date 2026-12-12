@@ -45,14 +45,17 @@ const bannerUpload = multer({
     return ok ? cb(null, true) : cb(new Error('Only image files are allowed.'));
   }
 });
-router.post('/upload-banner-image', bannerUpload.single('image'), (req, res) => {
+router.post('/upload-banner-image', bannerUpload.single('image'), async (req, res) => {
   if (!req.file || !req.file.buffer) {
     return res.status(400).json({ success: false, message: 'No image file provided.' });
   }
-  const mime = req.file.mimetype || 'image/jpeg';
-  const b64 = req.file.buffer.toString('base64');
-  const imageUrl = `data:${mime};base64,${b64}`;
-  return res.status(200).json({ success: true, imageUrl });
+  try {
+    const imageUrl = await require('../utils/mediaStore').saveFile(req.file);
+    return res.status(200).json({ success: true, imageUrl });
+  } catch (error) {
+    console.error('Banner Upload Error:', error);
+    return res.status(500).json({ success: false, message: 'Failed to upload image.' });
+  }
 });
 
 router.get('/dashboard', getAdminDashboard);
