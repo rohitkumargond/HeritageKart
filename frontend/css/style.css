@@ -3724,3 +3724,13 @@ footer .footer-bottom, footer .footer-bar { color: #F1DFC6; background: transpar
   .heritage-hero-banner .promo-slide-copy { position: relative; z-index: 2; max-width: 100%; text-shadow: 0 1px 6px rgba(0, 0, 0, 0.55); }
   .heritage-hero-banner .promo-cta { text-shadow: none; }
 }
+
+/* Mobile footer: nothing may be wider than the screen */
+@media (max-width: 640px) {
+  footer .footer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 1.4rem 1rem; }
+  footer .footer-grid > * { min-width: 0; overflow-wrap: anywhere; }
+  footer .footer-grid > :first-child,
+  footer .footer-grid > :last-child { grid-column: 1 / -1; }
+  footer form { max-width: 100%; }
+  footer input { min-width: 0; flex: 1 1 0; }
+}
