@@ -24,14 +24,7 @@ straight back to their own dashboard.
 - Gift cards are entered at **checkout only** (there is no Gift Cards tab in the buyer dashboard).
 
 ## 🔐 Unified Login Demo Credentials (from `database/schema.sql`)
-All authenticated roles sign in from `login.html`:
-- **Buyer:** `aarav@example.com` / `customer123`
-- **Verified Seller (Bihar):** `sitadevi@artisan.in` / `seller123`
-- **Pending Seller (Gujarat — test two-step approval):** `kutchcraft@artisan.in` / `seller123`
-- **Field Verification Officer:** `officer@heritagekart.in` / `officer123`
-- **Admin:** `admin@heritagekart.in` / `admin123`
-- **Customer Support:** `support@heritagekart.in` / `support123`
-- **FinOps:** `finops@heritagekart.in` / `finops123`
+
 
 ## 🚀 Setup & Run
 1. Import `database/schema.sql` into MySQL (`mysql -u root -p < database/schema.sql`).
