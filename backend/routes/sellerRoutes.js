@@ -6,7 +6,6 @@
 const express = require('express');
 const multer = require('multer');
 const path = require('path');
-const fs = require('fs');
 const router = express.Router();
 const {
   getSellerDashboard,
@@ -24,20 +23,9 @@ const { verifyToken, requireRoles } = require('../middleware/authMiddleware');
 
 router.use(verifyToken, requireRoles('seller'));
 
-// Ensure uploads directory exists under public/images (served statically)
-const UPLOAD_DIR = path.join(__dirname, '..', '..', 'public', 'images', 'uploads');
-if (!fs.existsSync(UPLOAD_DIR)) {
-  fs.mkdirSync(UPLOAD_DIR, { recursive: true });
-}
-
-const storage = multer.diskStorage({
-  destination: (req, file, cb) => cb(null, UPLOAD_DIR),
-  filename: (req, file, cb) => {
-    const safeName = file.originalname.replace(/\s+/g, '-').toLowerCase();
-    const unique = `${Date.now()}-${safeName}`;
-    cb(null, unique);
-  }
-});
+// Use memory storage so images survive Render ephemeral filesystem.
+// Images are converted to base64 data URLs and stored in the database.
+const storage = multer.memoryStorage();
 
 const upload = multer({
   storage,
@@ -54,12 +42,17 @@ const upload = multer({
 });
 
 router.post('/upload-image', upload.single('image'), uploadSellerImage);
-// Add inside backend/routes/sellerRoutes.js after router.post('/upload-image', ...)
+
 router.post('/upload-kyc-proofs', upload.array('proofs', 5), (req, res) => {
   if (!req.files || req.files.length === 0) {
     return res.status(400).json({ success: false, message: 'Please upload at least one proof image.' });
   }
-  const urls = req.files.map((f) => `/images/uploads/${f.filename}`);
+  // Convert each file buffer to a persistent base64 data URL
+  const urls = req.files.map((f) => {
+    const mime = f.mimetype || 'image/jpeg';
+    const b64 = f.buffer.toString('base64');
+    return `data:${mime};base64,${b64}`;
+  });
   return res.status(200).json({ success: true, proofUrls: urls });
 });
 
