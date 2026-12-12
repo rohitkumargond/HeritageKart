@@ -36,14 +36,9 @@ router.use(verifyToken, requireRoles('admin'));
 // Banner image upload (reuses the same public uploads folder as sellers)
 const UPLOAD_DIR = path.join(__dirname, '..', '..', 'public', 'images', 'uploads');
 if (!fs.existsSync(UPLOAD_DIR)) fs.mkdirSync(UPLOAD_DIR, { recursive: true });
+// Banner image upload – memory + base64 so it survives Render ephemeral disk
 const bannerUpload = multer({
-  storage: multer.diskStorage({
-    destination: (req, file, cb) => cb(null, UPLOAD_DIR),
-    filename: (req, file, cb) => {
-      const safe = file.originalname.replace(/\s+/g, '-').toLowerCase();
-      cb(null, `banner-${Date.now()}-${safe}`);
-    }
-  }),
+  storage: multer.memoryStorage(),
   limits: { fileSize: 5 * 1024 * 1024 },
   fileFilter: (req, file, cb) => {
     const ok = /jpeg|jpg|png|webp|svg/.test(path.extname(file.originalname).toLowerCase());
@@ -51,8 +46,13 @@ const bannerUpload = multer({
   }
 });
 router.post('/upload-banner-image', bannerUpload.single('image'), (req, res) => {
-  if (!req.file) return res.status(400).json({ success: false, message: 'No image file provided.' });
-  return res.status(200).json({ success: true, imageUrl: `/images/uploads/${req.file.filename}` });
+  if (!req.file || !req.file.buffer) {
+    return res.status(400).json({ success: false, message: 'No image file provided.' });
+  }
+  const mime = req.file.mimetype || 'image/jpeg';
+  const b64 = req.file.buffer.toString('base64');
+  const imageUrl = `data:${mime};base64,${b64}`;
+  return res.status(200).json({ success: true, imageUrl });
 });
 
 router.get('/dashboard', getAdminDashboard);
