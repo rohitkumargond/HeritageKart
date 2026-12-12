@@ -3662,3 +3662,45 @@ footer ul li { margin-bottom: 0.5rem; }
     -webkit-mask-image: none; mask-image: none;
   }
 }
+
+/* Verified seller tick */
+.verified-tick { display:inline-flex; align-items:center; justify-content:center; width:1.05em; height:1.05em; margin-left:4px;
+  border-radius:50%; background:#1D9BF0; color:#FFF; font-size:0.85em; font-weight:900; vertical-align:-0.1em; }
+
+/* Footer in the brand maroon instead of green */
+footer { background: #4A1024; }
+footer .footer-bottom, footer .footer-bar { color: #F1DFC6; background: transparent; }
+
+@media (max-width: 960px) {
+  body.staff-portal .portal-tabs { display: none; }
+  body { padding-bottom: calc(74px + env(safe-area-inset-bottom, 0px)); }
+  .bottom-nav { padding-bottom: env(safe-area-inset-bottom, 0px); }
+  .bottom-nav-item { flex: 1 1 0; min-width: 0; }
+  .bottom-nav-item .bottom-nav-label { font-size: 0.68rem; }
+  /* assistant and back-to-top float above the bottom bar */
+  .assistant-fab { bottom: calc(84px + env(safe-area-inset-bottom, 0px)) !important; right: 12px !important;
+    width: 48px !important; height: 48px !important; min-width: 48px !important; border-radius: 50% !important; }
+  .assistant-fab .assistant-pray-icon { font-size: 1.5rem !important; }
+  .assistant-drawer { bottom: calc(140px + env(safe-area-inset-bottom, 0px)) !important; max-height: calc(100dvh - 160px) !important; }
+  .back-to-top { margin-bottom: 8px; }
+}
+
+/* Compact two-row mobile navbar */
+@media (max-width: 640px) {
+  .navbar .nav-container { display:flex !important; flex-wrap:wrap; align-items:center; gap:8px 6px; padding-top:8px; padding-bottom:8px; }
+  .navbar .logo { order:1; margin:0 auto 0 0; padding:0; border:0; gap:6px; }
+  .navbar .logo-img { width:36px; height:36px; }
+  .navbar .logo-text { font-size:1.15rem; }
+  .navbar .nav-actions { order:2; width:auto; margin:0; gap:6px; flex-wrap:nowrap; justify-self:auto; }
+  .navbar #navAuthArea { display:flex; align-items:center; gap:6px; }
+  .navbar .nav-toggle { order:3; width:38px; height:38px; margin:0; }
+  .navbar .nav-search { order:4; width:100%; flex:1 0 100%; margin:0; }
+  .navbar .nav-links { order:5; width:100%; }
+  .navbar .cart-pill { font-size:0; padding:7px 10px; }
+  .navbar .cart-pill::before { content:'🛒'; font-size:1rem; }
+  .navbar .cart-badge { font-size:0.7rem; }
+  .navbar .user-chip { padding:4px; }
+  .navbar .user-chip span:not(.avatar-dot) { display:none; }
+  .navbar #navAuthArea .btn { font-size:0.75rem; padding:7px 9px; white-space:nowrap; }
+  .navbar .icon-pill { padding:6px 8px; }
+}

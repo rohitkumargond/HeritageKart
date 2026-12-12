@@ -74,7 +74,7 @@ async function loadProductDetails(productId) {
             <span class="avatar-dot" style="background:var(--gold-soft);">👨‍🎨</span>
             <div style="line-height:1.35;">
               <strong style="font-size:0.95rem;">
-                ${escapeHTML(p.store_name || p.artisan_name)}
+                ${escapeHTML(p.store_name || p.artisan_name)}${p.seller_kyc_status === 'verified' ? VERIFIED_TICK : ''}
                 ${p.seller_kyc_status === 'verified' ? '<span class="verified-tick" title="Verified Seller">✓</span>' : ''}
               </strong>
               <div style="font-size:0.8rem; color:var(--muted);">📍 ${escapeHTML(p.state)}</div>
@@ -159,7 +159,7 @@ async function loadProductDetails(productId) {
 
     // Know the Heritage & Audit Authenticity Proof
     document.getElementById('heritageStoryText').textContent = p.heritage_story;
-    document.getElementById('artisanNameText').textContent = `${p.artisan_name} (${p.store_name})`;
+    document.getElementById('artisanNameText').innerHTML = `${escapeHTML(p.artisan_name)}${p.seller_kyc_status === 'verified' ? VERIFIED_TICK : ''} (${escapeHTML(p.store_name)})`;
     document.getElementById('authenticityProofText').innerHTML = `
       Origin State: <strong>${escapeHTML(p.state)}</strong> •
       Quality Score: <strong>${p.compliance_score || 95}/100</strong>

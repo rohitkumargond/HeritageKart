@@ -333,7 +333,7 @@ function createProductCardHTML(product) {
           <h3 class="product-title">${escapeHTML(product.name)}</h3>
         </a>
         <p class="product-artisan">
-          By ${escapeHTML(product.artisan_name)} • <span class="rating-summary"><span class="stars">${renderStars(product.avg_rating || 4.7)}</span><span class="count">(${product.review_count || 0})</span></span>
+          By ${escapeHTML(product.artisan_name)}${product.seller_kyc_status === 'verified' ? VERIFIED_TICK : ''} • <span class="rating-summary"><span class="stars">${renderStars(product.avg_rating || 4.7)}</span><span class="count">(${product.review_count || 0})</span></span>
         </p>
         <p style="font-size:0.78rem; color:var(--dark-green); margin-bottom:0.55rem;">
           ⏱ Dispatch cutoff: ${product.dispatch_hours || 24}h ${product.dispatch_minutes || 0}m
@@ -820,11 +820,9 @@ history.replaceState(null, '', `#${hash}`);
           <span class="avatar-dot">${avatarIcon}</span>
           <span>${escapeHTML(user.name.split(' ')[0])}</span>
         </button>
-        <button id="passwordBtn" type="button" class="icon-pill" title="Change password">🔑</button>
         <button id="logoutBtn" type="button" class="btn btn-outline btn-sm">Logout</button>
       `;
       document.getElementById('logoutBtn').addEventListener('click', logoutUser);
-      document.getElementById('passwordBtn').addEventListener('click', openPasswordModal);
       document.getElementById('notifBellBtn').addEventListener('click', openNotificationsModal);
       document.getElementById('userChipBtn').addEventListener('click', openDisplayNameModal);
     } else {
@@ -837,6 +835,7 @@ history.replaceState(null, '', `#${hash}`);
   initAssistantWidget();
   initBackToTop();
   renderBottomNav();
+  placePasswordButton();
 }
 
 /* ----- Bottom Role-Based Navigation Bar ----- */
@@ -890,6 +889,7 @@ function renderBottomNav() {
     ]
   };
 
+  if (STAFF_NAVS[role]) return renderStaffNav(STAFF_NAVS[role]);
   const items = navs[role] || navs.guest;
   const bar = document.createElement('nav');
   bar.id = 'bottomNavBar';
@@ -1043,4 +1043,64 @@ function openPasswordModal() {
       showToast('❌ ' + err.message);
     }
   });
+}
+
+const VERIFIED_TICK = '<span class="verified-tick" title="Verified seller" aria-label="Verified seller">✓</span>';
+
+// Bottom-bar buttons for staff: [tab id, label, icon]
+const STAFF_NAVS = {
+  seller: ['seller.html', [['sCatalogTab', 'Listings', '🧺'], ['sOrdersTab', 'Orders', '📦'], ['sReturnsTab', 'Returns', '↩️'],
+    ['sPaymentsTab', 'Payments', '💰'], ['sKycTab', 'KYC', '🪪'], ['sSupportTab', 'Support', '💬']]],
+  admin: ['admin.html', [['admKycTab', 'KYC', '🪪'], ['admBannersTab', 'Banners', '🖼️'], ['admStatesTab', 'States', '🗺️'],
+    ['admPromosTab', 'Promos', '🏷️'], ['admDisputesTab', 'Disputes', '⚖️'], ['admAuditTab', 'Audit', '📜']]],
+  finops: ['finops.html', [['finFraudTab', 'Fraud', '🚨'], ['finAmlTab', 'AML', '🛡️'], ['finPayoutTab', 'Payouts', '💸'],
+    ['finReturnsTab', 'Returns', '↩️'], ['finTelTab', 'Logs', '📜'], ['finTxnTab', 'Txns', '💳']]],
+  support: ['support.html', [['top', 'Tickets', '🎫'], ['supSearch', 'Search', '🔍'], ['alerts', 'Alerts', '🔔']]]
+};
+
+function renderStaffNav([page, items]) {
+  const onPortal = window.location.pathname.endsWith(page);
+  const bar = document.createElement('nav');
+  bar.id = 'bottomNavBar';
+  bar.className = 'bottom-nav';
+  bar.innerHTML = items.map(([id, label, icon]) => `
+    <a href="${page}#${id}" class="bottom-nav-item" data-go="${id}">
+      <span class="bottom-nav-icon">${icon}</span><span class="bottom-nav-label">${label}</span>
+    </a>`).join('');
+  document.body.appendChild(bar);
+  if (onPortal) document.body.classList.add('staff-portal');
+
+  const mark = (id) => bar.querySelectorAll('[data-go]').forEach((a) => a.classList.toggle('active', a.dataset.go === id));
+  const open = (id) => {
+    mark(id);
+    if (id === 'alerts') return openNotificationsModal();
+    if (id === 'top') return window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (id === 'supSearch') return document.getElementById(id)?.focus();
+    document.querySelector(`.portal-tab[data-tab="${id}"]`)?.click();
+    document.getElementById(id)?.scrollIntoView({ block: 'nearest' });
+  };
+  if (!onPortal) return;
+  bar.addEventListener('click', (e) => {
+    const link = e.target.closest('[data-go]');
+    if (!link) return;
+    e.preventDefault();
+    open(link.dataset.go);
+  });
+  document.querySelectorAll('.portal-tab').forEach((t) => t.addEventListener('click', () => mark(t.dataset.tab)));
+  mark(items[0][0]);
+  if (window.location.hash) setTimeout(() => open(window.location.hash.slice(1)), 400);
+}
+
+// Change Password lives in the Profile tab (or at the end of a staff portal), not in the navbar
+function placePasswordButton() {
+  if (!getAuthToken() || document.getElementById('passwordCard')) return;
+  const isPortal = /(seller|admin|support|finops)\.html$/.test(window.location.pathname);
+  const host = document.getElementById('profileTab') || (isPortal ? document.querySelector('main') : null);
+  if (!host) return;
+  host.insertAdjacentHTML('beforeend', `
+    <div id="passwordCard" class="card-panel" style="margin-top:1.2rem;">
+      <h3 style="margin-bottom:0.6rem;">Account Security</h3>
+      <button type="button" class="btn btn-outline btn-sm">🔑 Change Password</button>
+    </div>`);
+  host.querySelector('#passwordCard button').addEventListener('click', openPasswordModal);
 }
