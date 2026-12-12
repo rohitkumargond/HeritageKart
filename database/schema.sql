@@ -1,8 +1,6 @@
 -- ============================================================================
--- HeritageKart Enterprise MySQL Database Schema & Seed Data
--- Covers all 7 Access Roles, Dual-Approval KYC & Field Audits, Escrow & 1% TDS,
--- 30-Day Cooling Withdrawals, Coupons, Gift Cards, Reverse Logistics, Support,
--- Fraud Shield, AML Checks, Announcements, Notifications & Audit Logs.
+-- HeritageKart MySQL / TiDB Replacement Schema (Field Officer Removed)
+-- Drops existing project tables and recreates clean tables + seed data.
 -- ============================================================================
 
 CREATE DATABASE IF NOT EXISTS heritagekart_db
@@ -33,7 +31,7 @@ DROP TABLE IF EXISTS sellers;
 DROP TABLE IF EXISTS users;
 
 -- ============================================================================
--- 1. USERS (All 6 authenticated roles; Guests are unauthenticated)
+-- 1. USERS (field_officer removed)
 -- ============================================================================
 CREATE TABLE users (
   id INT AUTO_INCREMENT PRIMARY KEY,
@@ -42,7 +40,7 @@ CREATE TABLE users (
   password VARCHAR(255) NOT NULL,
   phone VARCHAR(20) NOT NULL,
   address TEXT NOT NULL,
-  role ENUM('buyer', 'seller', 'field_officer', 'admin', 'support', 'finops') NOT NULL DEFAULT 'buyer',
+  role ENUM('buyer', 'seller', 'admin', 'support', 'finops') NOT NULL DEFAULT 'buyer',
   state_of_origin VARCHAR(80) DEFAULT NULL,
   age INT DEFAULT NULL,
   avatar_key VARCHAR(40) NOT NULL DEFAULT 'lotus',
@@ -84,32 +82,7 @@ CREATE TABLE sellers (
 );
 
 -- ============================================================================
--- 3. FIELD VERIFICATION OFFICER AUDITS
--- ============================================================================
-CREATE TABLE field_audits (
-  id INT AUTO_INCREMENT PRIMARY KEY,
-  seller_id INT NOT NULL,
-  officer_id INT DEFAULT NULL,
-  assigned_state VARCHAR(80) NOT NULL,
-  gnss_lat DECIMAL(10, 6) DEFAULT NULL,
-  gnss_lng DECIMAL(10, 6) DEFAULT NULL,
-  geotag_match TINYINT(1) NOT NULL DEFAULT 0,
-  address_match TINYINT(1) NOT NULL DEFAULT 0,
-  material_purity_pass TINYINT(1) NOT NULL DEFAULT 0,
-  active_loom_count INT NOT NULL DEFAULT 0,
-  heritage_years INT NOT NULL DEFAULT 0,
-  compliance_score INT NOT NULL DEFAULT 0,
-  inspector_notes TEXT DEFAULT NULL,
-  digital_signature_hash VARCHAR(128) DEFAULT NULL,
-  status ENUM('pending_inspection', 'in_progress', 'audit_completed', 'rejected') NOT NULL DEFAULT 'pending_inspection',
-  completed_at TIMESTAMP NULL DEFAULT NULL,
-  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  FOREIGN KEY (seller_id) REFERENCES sellers(id) ON DELETE CASCADE,
-  FOREIGN KEY (officer_id) REFERENCES users(id) ON DELETE SET NULL
-);
-
--- ============================================================================
--- 4. PRODUCTS CATALOG
+-- 3. PRODUCTS CATALOG
 -- ============================================================================
 CREATE TABLE products (
   id INT AUTO_INCREMENT PRIMARY KEY,
@@ -134,7 +107,7 @@ CREATE TABLE products (
 );
 
 -- ============================================================================
--- 5. CART & WISHLISTS
+-- 4. CART & WISHLISTS
 -- ============================================================================
 CREATE TABLE cart (
   id INT AUTO_INCREMENT PRIMARY KEY,
@@ -157,7 +130,7 @@ CREATE TABLE wishlists (
 );
 
 -- ============================================================================
--- 6. COUPONS & GIFT CARDS
+-- 5. COUPONS & GIFT CARDS
 -- ============================================================================
 CREATE TABLE coupons (
   id INT AUTO_INCREMENT PRIMARY KEY,
@@ -186,7 +159,7 @@ CREATE TABLE gift_cards (
 );
 
 -- ============================================================================
--- 7. ORDERS & ORDER ITEMS
+-- 6. ORDERS & ORDER ITEMS
 -- ============================================================================
 CREATE TABLE orders (
   id INT AUTO_INCREMENT PRIMARY KEY,
@@ -228,7 +201,7 @@ CREATE TABLE order_items (
 );
 
 -- ============================================================================
--- 8. CUSTOMER REVIEWS
+-- 7. CUSTOMER REVIEWS
 -- ============================================================================
 CREATE TABLE reviews (
   id INT AUTO_INCREMENT PRIMARY KEY,
@@ -242,7 +215,7 @@ CREATE TABLE reviews (
 );
 
 -- ============================================================================
--- 9. SUPPORT TICKETS & REAL-TIME MESSAGES
+-- 8. SUPPORT TICKETS & MESSAGES
 -- ============================================================================
 CREATE TABLE support_tickets (
   id INT AUTO_INCREMENT PRIMARY KEY,
@@ -265,7 +238,7 @@ CREATE TABLE ticket_messages (
   id INT AUTO_INCREMENT PRIMARY KEY,
   ticket_id INT NOT NULL,
   sender_id INT DEFAULT NULL,
-  sender_role ENUM('user', 'support_agent', 'system', 'officer') NOT NULL,
+  sender_role ENUM('user', 'support_agent', 'system') NOT NULL,
   sender_name VARCHAR(100) NOT NULL,
   message TEXT NOT NULL,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
@@ -273,7 +246,7 @@ CREATE TABLE ticket_messages (
 );
 
 -- ============================================================================
--- 10. REVERSE LOGISTICS & RETURN REQUESTS
+-- 9. REVERSE LOGISTICS & RETURN REQUESTS
 -- ============================================================================
 CREATE TABLE return_requests (
   id INT AUTO_INCREMENT PRIMARY KEY,
@@ -295,7 +268,7 @@ CREATE TABLE return_requests (
 );
 
 -- ============================================================================
--- 11. SELLER ESCROW WITHDRAWALS (1% TDS & 30-Day Cooling Compliance)
+-- 10. SELLER ESCROW WITHDRAWALS
 -- ============================================================================
 CREATE TABLE withdrawals (
   id INT AUTO_INCREMENT PRIMARY KEY,
@@ -313,7 +286,7 @@ CREATE TABLE withdrawals (
 );
 
 -- ============================================================================
--- 12. FINOPS FRAUD RISK LEDGER
+-- 11. FINOPS FRAUD RISK LEDGER
 -- ============================================================================
 CREATE TABLE fraud_alerts (
   id INT AUTO_INCREMENT PRIMARY KEY,
@@ -334,7 +307,7 @@ CREATE TABLE fraud_alerts (
 );
 
 -- ============================================================================
--- 13. GLOBAL ANNOUNCEMENTS, NOTIFICATIONS & AUDIT LOGS
+-- 12. ANNOUNCEMENTS, NOTIFICATIONS & AUDIT LOGS
 -- ============================================================================
 CREATE TABLE announcements (
   id INT AUTO_INCREMENT PRIMARY KEY,
@@ -369,17 +342,8 @@ CREATE TABLE audit_logs (
 );
 
 -- ============================================================================
--- SEED DATA: USERS (All 6 Authenticated Roles)
+-- SEED DATA: USERS (Field Officer removed)
 -- ============================================================================
--- Demo Credentials:
---   Buyer           : aarav@example.com        / customer123
---   Seller (Bihar)  : sitadevi@artisan.in      / seller123
---   Seller (Raj)    : kripal@artisan.in        / seller123
---   Seller (Pending): kutchcraft@artisan.in    / seller123
---   Field Officer   : officer@heritagekart.in  / officer123
---   Super Admin     : admin@heritagekart.in    / admin123
---   Support Agent   : support@heritagekart.in  / support123
---   FinOps Officer  : finops@heritagekart.in   / finops123
 INSERT INTO users (id, name, email, password, phone, address, role, state_of_origin, age, avatar_key, is_profile_locked) VALUES
 (1, 'Vikramaditya Rao', 'admin@heritagekart.in', '$2a$10$SY7zhB5v1QBWULaQFb0Q2unt9nPlt8oQgkd1n7MBWJwriF0qABUrO', '9800000001', 'HeritageKart Governance Tower, New Delhi - 110001', 'admin', 'Delhi', 38, 'crown', 1),
 (2, 'Aarav Sharma', 'aarav@example.com', '$2a$10$1gLxt7W4hJ0EFjQcKNNmm.9v5nV1L5dSxWuyiUVZhxmW8v.5YxC36', '9811223344', '42 Lotus Enclave, Indiranagar, Bengaluru, Karnataka - 560038', 'buyer', 'Karnataka', 26, 'peacock', 0),
@@ -387,25 +351,19 @@ INSERT INTO users (id, name, email, password, phone, address, role, state_of_ori
 (4, 'Sita Devi', 'sitadevi@artisan.in', '$2a$10$yTvOIl27WyLIoDMtJG4v7OIdTJxmqfv5gViZfkv.JLu8xYVTW1/JS', '9431001122', 'Jitwarpur Craft Village, Madhubani, Bihar - 847215', 'seller', 'Bihar', 45, 'artisan', 1),
 (5, 'Kripal Singh Guild', 'kripal@artisan.in', '$2a$10$yTvOIl27WyLIoDMtJG4v7OIdTJxmqfv5gViZfkv.JLu8xYVTW1/JS', '9414002233', 'Sanganer Blue Pottery Cluster, Jaipur, Rajasthan - 302029', 'seller', 'Rajasthan', 42, 'potter', 1),
 (6, 'Ismail Khatri Studio', 'kutchcraft@artisan.in', '$2a$10$yTvOIl27WyLIoDMtJG4v7OIdTJxmqfv5gViZfkv.JLu8xYVTW1/JS', '9825003344', 'Ajrakhpur Craft Cluster, Bhuj, Kutch, Gujarat - 370001', 'seller', 'Gujarat', 40, 'artisan', 1),
-(7, 'Inspector Arjun Verma', 'officer@heritagekart.in', '$2a$10$sDFcTbepJz5Nzf5ipaXd/OUYCgsUkvAc466NWndrYk2zn2pnsb0Em', '9910004455', 'Ministry of Textiles Field Wing, Regional Office', 'field_officer', 'Gujarat', 35, 'shield', 1),
 (8, 'Ananya Deshmukh', 'support@heritagekart.in', '$2a$10$QHPNcpX6CkmlT8NgLbU4OeqgOOOIq.lfLxXK2onQa5LD3RzUugkfa', '9920005566', 'HeritageKart Customer Resolution Desk, Pune', 'support', 'Maharashtra', 28, 'lotus', 1),
 (9, 'Rohan Malhotra', 'finops@heritagekart.in', '$2a$10$X5RzNbmK3QZs6g0RL1lDgeobn0yHth6.MjV6TmDUNibCi0jQhigCi', '9930006677', 'HeritageKart Risk & Escrow Treasury, Mumbai', 'finops', 'Maharashtra', 34, 'shield', 1);
 
 -- ============================================================================
--- SEED DATA: SELLERS & FIELD AUDITS
+-- SEED DATA: SELLERS
 -- ============================================================================
 INSERT INTO sellers (id, user_id, store_name, artisan_name, craft_discipline, registered_state, pehchan_id, gstin, gi_auth_code, workshop_address, workshop_lat, workshop_lng, doc_proofs_json, kyc_status, license_number, verified_at, gross_revenue, tds_deducted, withdrawable_balance, bank_account_last4, bank_ifsc) VALUES
 (1, 4, 'Mithila Kala Collective', 'Sita Devi', 'Madhubani & Folk Painting', 'Bihar', 'PEH-BR-2021-8841', '10AABCM4412K1Z5', 'GI-IN-BR-014', 'Jitwarpur Craft Village, Madhubani, Bihar - 847215', 26.353700, 86.071500, '["pehchan_card.pdf","gi_certificate.pdf","workshop_geo.jpg"]', 'verified', 'HK-LIC-BR-2026-001', NOW(), 28450.00, 284.50, 14500.00, '7731', 'SBIN0004112'),
 (2, 5, 'Kripal Royal Blue Pottery', 'Kripal Craft Studio', 'Jaipur Blue Pottery & Terracotta', 'Rajasthan', 'PEH-RJ-2020-3319', '08AABCK9120M1Z9', 'GI-IN-RJ-029', 'Sanganer Road, Jaipur, Rajasthan - 302029', 26.828900, 75.792600, '["pehchan_card.pdf","gst_cert.pdf"]', 'verified', 'HK-LIC-RJ-2026-002', NOW(), 34200.00, 342.00, 18900.00, '9044', 'HDFC0001209'),
 (3, 6, 'Kutch Ajrakh Heritage Looms', 'Ismail Khatri', 'Ajrakh Block Print & Kutch Crafts', 'Gujarat', 'PEH-GJ-2025-7720', '24AABCI5511R1Z2', 'GI-IN-GJ-052', 'Ajrakhpur Village, Bhuj, Kutch, Gujarat - 370001', 23.218500, 69.784400, '["pehchan_card.pdf","natural_dye_lab.pdf"]', 'pending_verification', NULL, NULL, 0.00, 0.00, 0.00, '3118', 'ICIC0000488');
 
-INSERT INTO field_audits (id, seller_id, officer_id, assigned_state, gnss_lat, gnss_lng, geotag_match, address_match, material_purity_pass, active_loom_count, heritage_years, compliance_score, inspector_notes, digital_signature_hash, status, completed_at) VALUES
-(1, 1, 7, 'Bihar', 26.353710, 86.071490, 1, 1, 1, 12, 32, 96, 'Verified mineral pigments, bamboo nib workstations, and original GI registration.', 'SIG-MOI-78A91F2C90B1', 'audit_completed', NOW()),
-(2, 2, 7, 'Rajasthan', 26.828890, 75.792620, 1, 1, 1, 8, 28, 94, 'Quartz paste kiln verified; zero clay adulteration; active artisans present.', 'SIG-MOI-44E20B1D88A3', 'audit_completed', NOW()),
-(3, 3, 7, 'Gujarat', NULL, NULL, 0, 0, 0, 0, 0, 0, 'Scheduled for physical GNSS & natural indigo dye vat verification in Ajrakhpur.', NULL, 'pending_inspection', NULL);
-
 -- ============================================================================
--- SEED DATA: PRODUCTS CATALOG (12 Products)
+-- SEED DATA: PRODUCTS CATALOG (17 Products)
 -- ============================================================================
 INSERT INTO products (id, seller_id, name, description, mrp, price, stock, image, state, category, artisan_name, heritage_story, dispatch_hours, dispatch_minutes, gi_certificate_code, is_new_for_seller, is_locked) VALUES
 (1, 1, 'Mithila Madhubani Tree of Life Painting', 'Hand-painted on archival handmade cotton paper using natural mineral pigments and bamboo nibs. Seasoned teak frame included.', 3200.00, 2499.00, 14, '/images/madhubani-painting.svg', 'Bihar', 'Madhubani Paintings', 'Sita Devi & Mithila Kala Collective', 'Originating in Mithila over 2,500 years ago, Madhubani art uses mineral pigments and bamboo twigs to depict nature, harmony, and sacred motifs.', 18, 30, 'GI-BR-MAD-2026-101', 0, 0),
@@ -438,7 +396,7 @@ INSERT INTO gift_cards (code, owner_user_id, balance, initial_amount, message, e
 ('DIWALI1000', NULL, 1000.00, 1000.00, 'Shareable Celebration Voucher ₹1,000', '2027-12-31', 1);
 
 -- ============================================================================
--- SEED DATA: ORDERS (Delivered, Dispatched, and High-Value AML/Fraud Demo)
+-- SEED DATA: ORDERS & ORDER ITEMS
 -- ============================================================================
 INSERT INTO orders (id, order_code, tracking_number, user_id, subtotal, discount_amount, gift_card_used, delivery_fee, total_amount, coupon_code, payment_id, payment_method, shipping_address, billing_address, order_status, seller_fulfillment_status, escrow_status, aml_flagged, pan_verified, delivered_at, created_at) VALUES
 (1, 'HK-2026-1001', 'TRK-IND-882910', 2, 2499.00, 374.85, 0.00, 0.00, 2124.15, 'UTSAV15', 'PAY-UPI-994812', 'UPI', '42 Lotus Enclave, Indiranagar, Bengaluru, Karnataka - 560038', '42 Lotus Enclave, Indiranagar, Bengaluru, Karnataka - 560038', 'Delivered', 'processed', 'cleared', 0, 0, DATE_SUB(NOW(), INTERVAL 35 DAY), DATE_SUB(NOW(), INTERVAL 38 DAY)),
@@ -452,7 +410,7 @@ INSERT INTO order_items (order_id, product_id, seller_id, product_name, quantity
 (3, 1, 1, 'Mithila Madhubani Tree of Life Painting', 1, 2499.00);
 
 -- ============================================================================
--- SEED DATA: REVIEWS, SUPPORT, RETURNS, WITHDRAWALS, FRAUD, ANNOUNCEMENTS
+-- SEED DATA: REVIEWS, SUPPORT TICKETS, ANNOUNCEMENTS
 -- ============================================================================
 INSERT INTO reviews (user_id, product_id, rating, comment) VALUES
 (2, 1, 5, 'The natural mineral pigment colors on this Madhubani Tree of Life are breathtaking!'),
@@ -465,30 +423,5 @@ INSERT INTO support_tickets (id, ticket_number, user_id, source_role, category, 
 (1, 'TKT-HK-4001', 2, 'buyer', 'delivery_inquiry', 'medium', 2, 'Requesting courier call alert before Jaipur vase delivery', 'open', 0.00),
 (2, 'TKT-HK-4002', 4, 'seller', 'payout_inquiry', 'low', 1, 'Confirming Form 16A TDS schedule for settled Mithila order', 'in_review', 0.00);
 
-INSERT INTO ticket_messages (ticket_id, sender_id, sender_role, sender_name, message) VALUES
-(1, 2, 'user', 'Aarav Sharma', 'Hello Support, please ask the courier to call 15 minutes before reaching Indiranagar.'),
-(2, 4, 'user', 'Sita Devi', 'Namaste, checking when Form 16A for the 1% TDS deduction will be downloadable.'),
-(2, 8, 'support_agent', 'Ananya Deshmukh', 'We have forwarded your TDS certificate request to FinOps; it will reflect under Ledger shortly.');
-
-INSERT INTO return_requests (id, order_id, product_id, buyer_id, seller_id, reason, refund_amount, status) VALUES
-(1, 1, 1, 2, 1, 'Minor corner scuff on wooden outer frame during transit; requesting partial frame credit or pickup.', 2499.00, 'pending');
-
-INSERT INTO withdrawals (id, seller_id, amount, tds_amount, net_payout, bank_account_label, transaction_age_days, status, transit_stage, utr_reference) VALUES
-(1, 1, 5000.00, 50.00, 4950.00, 'SBI ••••7731 (SBIN0004112)', 35, 'compliance_cleared', 2, NULL),
-(2, 2, 8000.00, 80.00, 7920.00, 'HDFC ••••9044 (HDFC0001209)', 42, 'settled', 4, 'UTR2026040199821');
-
-INSERT INTO fraud_alerts (id, order_id, user_id, risk_score, severity, trigger_reason, card_bin, ip_address, ip_location, billing_address, shipping_address, enforcement_status) VALUES
-(1, 3, 3, 84, 'high', 'address_name_mismatch & high_value_aml_order', '453201 (Visa Gold)', '103.48.196.22', 'Kolkata, WB (Billing in Kochi, KL)', '18 Banyan Courtyard, Kochi, Kerala - 682036', '88 Park Street, Kolkata, West Bengal - 700016', 'flagged');
-
-INSERT INTO announcements (title, message, severity, is_active, created_by) VALUES
-('🪔 Utsav Craft Fair Live', 'Use coupon UTSAV15 for 15% OFF (up to ₹600) or redeem Gift Card DIWALI1000! Free insured shipping on orders ₹1,999+.', 'promo', 1, 1);
-
-INSERT INTO notifications (user_id, target_role, type, title, message) VALUES
-(2, 'buyer', 'order', 'Order #HK-2026-1002 Dispatched', 'Your Jaipur Royal Blue Pottery Vase has left Sanganer craft hub (Tracking: TRK-IND-882944).'),
-(NULL, 'field_officer', 'audit', 'Pending Inspection: Gujarat', 'Kutch Ajrakh Heritage Looms awaits physical GNSS & dye vat inspection.'),
-(NULL, 'finops', 'risk', 'High-Value AML Alert (#HK-2026-1003)', 'Order ₹22,497 flagged with Risk Score 84/100 and billing/shipping mismatch.');
-
-INSERT INTO audit_logs (actor_id, actor_role, action, entity_type, entity_id, details) VALUES
-(7, 'field_officer', 'AUDIT_COMPLETED', 'field_audits', '1', 'Mithila Kala Collective passed physical inspection (Score: 96/100)'),
-(1, 'admin', 'KYC_APPROVED', 'sellers', '1', 'Issued Official License HK-LIC-BR-2026-001 after dual-approval check'),
-(9, 'finops', 'AML_QUARANTINE', 'orders', '3', 'Quarantined order #HK-2026-1003 (> ₹20,000 threshold + shipping mismatch)');
+INSERT INTO announcements (title, message, severity, is_active) VALUES
+('Festive Artisan Showcase', 'Discover GI-tagged handicrafts direct from master artisans across India.', 'promo', 1);
