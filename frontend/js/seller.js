@@ -542,7 +542,7 @@ document.getElementById('kycSubmitForm').addEventListener('submit', async (e) =>
       const imageFile = imageInput.files[0];
       if (imageFile) {
         const formData = new FormData();
-        formData.append('image', imageFile);
+        formData.append('image', await shrinkImage(imageFile));
         const uploadRes = await fetch(`${API_BASE_URL}/seller/upload-image`, {
           method: 'POST',
           headers: { Authorization: 'Bearer ' + getAuthToken() },

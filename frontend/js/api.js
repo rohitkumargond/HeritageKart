@@ -317,7 +317,7 @@ function createProductCardHTML(product) {
     <article class="product-card">
       <div class="product-img-wrap">
         <a href="product-details.html?id=${product.id}">
-          <img src="${escapeHTML(product.image)}" alt="${escapeHTML(product.name)}" onerror="this.onerror=null;this.src='/images/home-decor.svg';" />
+          <img loading="lazy" decoding="async" src="${escapeHTML(product.image)}" alt="${escapeHTML(product.name)}" onerror="this.onerror=null;this.src='/images/home-decor.svg';" />
         </a>
         <span class="product-state-tag">📍 ${escapeHTML(product.state)}</span>
         ${product.is_new_for_seller ? '<span class="product-new-tag">NEW</span>' : ''}
@@ -428,6 +428,7 @@ function hideSearchSuggestions() {
 
 function initAssistantWidget() {
   if (document.getElementById('heritageAssistantFab')) return;
+  if (['seller', 'admin', 'finops', 'support'].includes(getStoredUser()?.role)) return;
   const fab = document.createElement('button');
   fab.id = 'heritageAssistantFab';
   fab.className = 'assistant-fab';
@@ -1103,4 +1104,23 @@ function placePasswordButton() {
       <button type="button" class="btn btn-outline btn-sm">🔑 Change Password</button>
     </div>`);
   host.querySelector('#passwordCard button').addEventListener('click', openPasswordModal);
+}
+
+// Shrinks large photos before upload so pages load faster
+async function shrinkImage(file, max = 1200) {
+  if (!/^image\/(jpeg|png|webp)$/.test(file.type)) return file;
+  try {
+    const bitmap = await createImageBitmap(file);
+    const scale = Math.min(1, max / Math.max(bitmap.width, bitmap.height));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(bitmap.width * scale);
+    canvas.height = Math.round(bitmap.height * scale);
+    canvas.getContext('2d').drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    const blob = await new Promise((done) => canvas.toBlob(done, 'image/webp', 0.82));
+    if (!blob || blob.size >= file.size) return file;
+    const ext = blob.type === 'image/webp' ? '.webp' : '.png';
+    return new File([blob], file.name.replace(/\.\w+$/, '') + ext, { type: blob.type });
+  } catch {
+    return file;
+  }
 }

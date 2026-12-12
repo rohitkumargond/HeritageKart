@@ -486,7 +486,7 @@ function setupBannerForm() {
       const file = fileInput.files[0];
       if (file) {
         const fd = new FormData();
-        fd.append('image', file);
+        fd.append('image', await shrinkImage(file, 1600));
         const up = await fetch(`${API_BASE_URL}/admin/upload-banner-image`, {
           method: 'POST',
           headers: { Authorization: 'Bearer ' + getAuthToken() },

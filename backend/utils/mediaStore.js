@@ -25,4 +25,22 @@ async function serveFile(req, res) {
   }
 }
 
-module.exports = { saveFile, serveFile };
+// Moves old inline "data:" images into uploaded_files so product lists load quickly
+async function migrateInlineImages() {
+  for (const table of ['products', 'banners']) {
+    try {
+      const [rows] = await pool.query(`SELECT id FROM ${table} WHERE image LIKE 'data:%' AND LENGTH(image) > 255`);
+      for (const { id } of rows) {
+        const [[row]] = await pool.query(`SELECT image FROM ${table} WHERE id = ?`, [id]);
+        const match = /^data:(image\/[\w.+-]+);base64,(.+)$/.exec(row.image);
+        if (!match) continue;
+        const url = await saveFile({ mimetype: match[1], buffer: Buffer.from(match[2], 'base64') });
+        await pool.query(`UPDATE ${table} SET image = ? WHERE id = ?`, [url, id]);
+      }
+    } catch (error) {
+      console.error(`Image migration (${table}):`, error.message);
+    }
+  }
+}
+
+module.exports = { saveFile, serveFile, migrateInlineImages };
