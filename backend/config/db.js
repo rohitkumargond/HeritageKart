@@ -4,48 +4,6 @@
 // so all controllers can run clean async/await SQL queries.
 // ============================================================================
 
-// Load environment variables from the .env file into process.env
-const dotenv = require('dotenv');
-const path = require('path');
-
-// Resolve the .env path relative to the backend folder
-dotenv.config({ path: path.join(__dirname, '..', '.env') });
-
-// Import the promise-based version of mysql2 for async/await support
-const mysql = require('mysql2/promise');
-
-// Create a reusable connection pool instead of a single connection.
-// A pool automatically manages multiple simultaneous requests and reconnects.
-const pool = mysql.createPool({
-  // Database server address (usually 'localhost' for local development)
-  host: process.env.DB_HOST || 'localhost',
-
-  // MySQL username (commonly 'root' on local setups)
-  user: process.env.DB_USER || 'root',
-
-  // MySQL password from .env (empty string if no password is set locally)
-  password: process.env.DB_PASSWORD || '',
-
-  // Target database name created by schema.sql
-  database: process.env.DB_NAME || 'heritagekart_db',
-
-  // Default MySQL port is 3306
-  port: Number(process.env.DB_PORT) || 3306,
-
-  // Queue incoming requests when all connections are temporarily busy
-  waitForConnections: true,
-
-  // Maximum number of open connections kept in the pool at once
-  connectionLimit: 10,
-
-  // Maximum queued requests (0 = unlimited queue)
-  queueLimit: 0,
-
-  // MySQL 8+ uses caching_sha2_password by default. Allow the driver to
-  // retrieve the server's RSA public key so local password auth works without TLS.
-  allowPublicKeyRetrieval: true
-
-  // Load environment variables from the .env file into process.env
 const dotenv = require('dotenv');
 const path = require('path');
 
@@ -61,37 +19,16 @@ const useSsl =
   (process.env.DB_HOST && process.env.DB_HOST.includes('tidbcloud.com'));
 
 // Create a reusable connection pool instead of a single connection.
-// A pool automatically manages multiple simultaneous requests and reconnects.
 const pool = mysql.createPool({
-  // Database server address (usually 'localhost' for local development)
   host: process.env.DB_HOST || 'localhost',
-
-  // MySQL username (commonly 'root' on local setups)
   user: process.env.DB_USER || 'root',
-
-  // MySQL password from .env (empty string if no password is set locally)
   password: process.env.DB_PASSWORD || '',
-
-  // Target database name created by schema.sql
   database: process.env.DB_NAME || 'heritagekart_db',
-
-  // Default MySQL port is 3306
   port: Number(process.env.DB_PORT) || 3306,
-
-  // Queue incoming requests when all connections are temporarily busy
   waitForConnections: true,
-
-  // Maximum number of open connections kept in the pool at once
   connectionLimit: 10,
-
-  // Maximum queued requests (0 = unlimited queue)
   queueLimit: 0,
-
-  // MySQL 8+ uses caching_sha2_password by default. Allow the driver to
-  // retrieve the server's RSA public key so local password auth works without TLS.
   allowPublicKeyRetrieval: true,
-
-  // Cloud MySQL / TiDB Serverless requires TLS encryption
   ...(useSsl
     ? {
         ssl: {
@@ -102,17 +39,12 @@ const pool = mysql.createPool({
     : {}),
 });
 
-});
-
 // Helper function to verify the MySQL connection when the server starts
 async function testDatabaseConnection() {
   try {
-    // Ask the pool for one temporary connection
     const connection = await pool.getConnection();
     console.log('✅ Connected to MySQL database:', process.env.DB_NAME || 'heritagekart_db');
 
-    // Auto-create the banners table and add any newer columns so the
-    // home-page promo banner editor works without a manual DB migration.
     await connection.query(`
       CREATE TABLE IF NOT EXISTS banners (
         id INT AUTO_INCREMENT PRIMARY KEY,
@@ -123,8 +55,7 @@ async function testDatabaseConnection() {
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
       )
     `);
-    // Older installs may already have this table with fewer columns.
-    // Check each column first (works on MySQL 5.7 and 8.x).
+
     const [bannerCols] = await connection.query('SHOW COLUMNS FROM banners');
     const colNames = bannerCols.map((c) => c.Field);
     const addCol = async (name, ddl) => {
@@ -137,7 +68,7 @@ async function testDatabaseConnection() {
     await addCol('link', "link VARCHAR(255) DEFAULT 'products.html'");
     await addCol('theme', "theme VARCHAR(40) DEFAULT 'maroon'");
     await addCol('sort_order', 'sort_order INT DEFAULT 0');
-    // Seed a few starter banners only when the table is empty.
+
     const [rows] = await connection.query('SELECT COUNT(*) AS c FROM banners');
     if (Number(rows[0].c) === 0) {
       await connection.query(
@@ -148,7 +79,7 @@ async function testDatabaseConnection() {
          ('✦ ARTISAN PICK', 'Kashmiri Sozni Shawls', 'Month-long hand embroidery in pure Pashmina', 'From ₹6,499', '/images/kashmiri-shawl.svg', 'products.html?category=Kashmiri%20Shawls', 'plum', 1, 4)`
       );
     }
-    // Admin-managed states: used by registration, Browse by State & filters.
+
     await connection.query(`
       CREATE TABLE IF NOT EXISTS states (
         id INT AUTO_INCREMENT PRIMARY KEY,
@@ -157,6 +88,7 @@ async function testDatabaseConnection() {
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
       )
     `);
+
     const [stateRows] = await connection.query('SELECT COUNT(*) AS c FROM states');
     if (Number(stateRows[0].c) === 0) {
       await connection.query(
@@ -172,16 +104,13 @@ async function testDatabaseConnection() {
       );
     }
 
-    // Always release the connection back to the pool when done
     connection.release();
   } catch (error) {
-    // Log a clear message so beginners know how to fix connection issues
     console.error('❌ MySQL connection failed:', error.message);
     console.error('👉 Check backend/.env settings and ensure MySQL is running with heritagekart_db imported.');
   }
 }
 
-// Export both the pool (for SQL queries) and the connection tester
 module.exports = {
   pool,
   testDatabaseConnection
