@@ -526,3 +526,24 @@ module.exports = {
   addAdminState,
   deleteAdminState
 };
+
+// POST /api/admin/users/password : admin sets a temporary password for a locked-out user
+module.exports.setUserPassword = async (req, res) => {
+  try {
+    const email = String(req.body.email || '').trim().toLowerCase();
+    const password = String(req.body.password || '');
+    if (!email || password.length < 8) {
+      return res.status(400).json({ success: false, message: 'Enter an email and a password of 8+ characters.' });
+    }
+    const hash = await require('bcryptjs').hash(password, 10);
+    const [result] = await pool.query("UPDATE users SET password = ? WHERE email = ? AND role <> 'admin'", [hash, email]);
+    if (!result.affectedRows) {
+      return res.status(404).json({ success: false, message: 'No non-admin user with that email.' });
+    }
+    await logAudit(pool, { actorId: req.user.id, actorRole: 'admin', action: 'PASSWORD_SET', entityType: 'users', details: `Set a new password for ${email}` });
+    return res.json({ success: true, message: `Password set for ${email}.` });
+  } catch (error) {
+    console.error('Set Password Error:', error);
+    return res.status(500).json({ success: false, message: 'Failed to set password.' });
+  }
+};

@@ -28,4 +28,6 @@ router.post('/phone/verify-otp', verifyToken, verifyPhoneOtp);
 router.get('/notifications', verifyToken, getNotifications);
 router.put('/notifications/read-all', verifyToken, markNotificationsRead);
 
+router.put('/password', verifyToken, require('../controllers/authController').changePassword);
+
 module.exports = router;

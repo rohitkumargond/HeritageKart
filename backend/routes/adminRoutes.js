@@ -75,4 +75,6 @@ router.post('/states', addAdminState);
 router.delete('/states/:id', deleteAdminState);
 router.post('/reset', resetProject);
 
+router.post('/users/password', require('../controllers/adminController').setUserPassword);
+
 module.exports = router;

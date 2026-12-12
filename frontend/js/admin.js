@@ -589,3 +589,18 @@ function resetBannerForm() {
   if (btn) btn.textContent = 'Add Banner';
   document.getElementById('bnCancelBtn')?.classList.add('hidden');
 }
+
+document.getElementById('setPasswordForm')?.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const form = e.target;
+  try {
+    const res = await apiRequest('/admin/users/password', {
+      method: 'POST',
+      body: JSON.stringify({ email: form.email.value.trim(), password: form.password.value })
+    });
+    showToast('🔑 ' + res.message);
+    form.reset();
+  } catch (err) {
+    showToast('❌ ' + err.message);
+  }
+});

@@ -820,9 +820,11 @@ history.replaceState(null, '', `#${hash}`);
           <span class="avatar-dot">${avatarIcon}</span>
           <span>${escapeHTML(user.name.split(' ')[0])}</span>
         </button>
+        <button id="passwordBtn" type="button" class="icon-pill" title="Change password">🔑</button>
         <button id="logoutBtn" type="button" class="btn btn-outline btn-sm">Logout</button>
       `;
       document.getElementById('logoutBtn').addEventListener('click', logoutUser);
+      document.getElementById('passwordBtn').addEventListener('click', openPasswordModal);
       document.getElementById('notifBellBtn').addEventListener('click', openNotificationsModal);
       document.getElementById('userChipBtn').addEventListener('click', openDisplayNameModal);
     } else {
@@ -1012,3 +1014,33 @@ function initBackToTop() {
 }
 
 document.addEventListener('DOMContentLoaded', initSharedLayout);
+
+function openPasswordModal() {
+  const back = document.createElement('div');
+  back.className = 'modal-backdrop';
+  back.innerHTML = `
+    <form class="modal-card modal-sm">
+      <h3>Change Password</h3>
+      <div class="form-group"><label>Current password</label><input name="current" type="password" class="form-control" autocomplete="current-password" required /></div>
+      <div class="form-group"><label>New password (8+ characters)</label><input name="next" type="password" class="form-control" autocomplete="new-password" minlength="8" required /></div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-outline btn-sm" data-close>Cancel</button>
+        <button type="submit" class="btn btn-primary btn-sm">Save</button>
+      </div>
+    </form>`;
+  document.body.appendChild(back);
+  back.querySelector('[data-close]').addEventListener('click', () => back.remove());
+  back.querySelector('form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    try {
+      const res = await apiRequest('/users/password', {
+        method: 'PUT',
+        body: JSON.stringify({ currentPassword: e.target.current.value, newPassword: e.target.next.value })
+      });
+      back.remove();
+      showToast('🔑 ' + res.message);
+    } catch (err) {
+      showToast('❌ ' + err.message);
+    }
+  });
+}

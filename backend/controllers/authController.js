@@ -486,3 +486,22 @@ module.exports = {
   markNotificationsRead,
   generateToken
 };
+
+// PUT /api/users/password : a logged-in user changes their own password
+module.exports.changePassword = async (req, res) => {
+  try {
+    const { currentPassword, newPassword } = req.body;
+    if (!currentPassword || String(newPassword || '').length < 8) {
+      return res.status(400).json({ success: false, message: 'New password must be at least 8 characters.' });
+    }
+    const [[row]] = await pool.query('SELECT password FROM users WHERE id = ?', [req.user.id]);
+    if (!row || !(await bcrypt.compare(currentPassword, row.password))) {
+      return res.status(400).json({ success: false, message: 'Current password is wrong.' });
+    }
+    await pool.query('UPDATE users SET password = ? WHERE id = ?', [await bcrypt.hash(newPassword, 10), req.user.id]);
+    return res.json({ success: true, message: 'Password changed.' });
+  } catch (error) {
+    console.error('Change Password Error:', error);
+    return res.status(500).json({ success: false, message: 'Failed to change password.' });
+  }
+};
