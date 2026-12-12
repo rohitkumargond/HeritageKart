@@ -60,7 +60,11 @@ async function getAllProducts(req, res) {
       params.push(Number(maxPrice));
     }
 
-    sql += ' GROUP BY p.id';
+    sql += ` GROUP BY
+      p.id, p.seller_id, p.name, p.description, p.mrp, p.price, p.stock, p.image,
+      p.state, p.category, p.artisan_name, p.heritage_story,
+      p.dispatch_hours, p.dispatch_minutes, p.gi_certificate_code, p.is_new_for_seller,
+      s.store_name, s.kyc_status, s.license_number`;
 
     if (sort === 'price_asc') {
       sql += ' ORDER BY p.price ASC';
@@ -161,15 +165,17 @@ async function getProductById(req, res) {
       SELECT 
         p.*, s.store_name, s.kyc_status AS seller_kyc_status, s.license_number AS seller_license_number,
         s.gi_auth_code, s.registered_state AS seller_state,
-        fa.compliance_score, fa.digital_signature_hash, fa.completed_at AS audit_date,
         ROUND(COALESCE(AVG(r.rating), 4.7), 1) AS avg_rating,
         COUNT(r.id) AS review_count
       FROM products p
       INNER JOIN sellers s ON p.seller_id = s.id
-      LEFT JOIN field_audits fa ON fa.seller_id = s.id AND fa.status = 'audit_completed'
       LEFT JOIN reviews r ON p.id = r.product_id
       WHERE p.id = ? AND p.is_locked = 0 AND s.kyc_status = 'verified'
-      GROUP BY p.id, fa.id
+      GROUP BY
+        p.id, p.seller_id, p.name, p.description, p.mrp, p.price, p.stock, p.image,
+        p.state, p.category, p.artisan_name, p.heritage_story, p.dispatch_hours,
+        p.dispatch_minutes, p.gi_certificate_code, p.is_new_for_seller, p.is_locked, p.created_at,
+        s.store_name, s.kyc_status, s.license_number, s.gi_auth_code, s.registered_state
       `,
       [productId]
     );
