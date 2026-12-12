@@ -3704,3 +3704,23 @@ footer .footer-bottom, footer .footer-bar { color: #F1DFC6; background: transpar
   .navbar #navAuthArea .btn { font-size:0.75rem; padding:7px 9px; white-space:nowrap; }
   .navbar .icon-pill { padding:6px 8px; }
 }
+
+/* Mobile banner: the photo fills the whole banner, with a shade behind the text */
+@media (max-width: 640px) {
+  .heritage-hero-banner .promo-slide::after { display: none; }
+  .heritage-hero-banner .promo-slide-media {
+    position: absolute !important; top: 0; right: 0; bottom: 0; left: 0; z-index: 0;
+    width: 100% !important; max-width: none !important; height: 100% !important; opacity: 1 !important;
+    margin: 0; padding: 0; background: none; border: 0; box-shadow: none; transform: none;
+  }
+  .heritage-hero-banner .promo-slide-media img {
+    width: 100% !important; height: 100% !important; max-width: none !important; max-height: none !important;
+    object-fit: cover !important; opacity: 1 !important; border: 0; border-radius: 0; box-shadow: none; filter: none;
+  }
+  .heritage-hero-banner .promo-slide-media::after {
+    content: ''; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(90deg, rgba(30, 8, 17, 0.78), rgba(30, 8, 17, 0.5) 55%, rgba(30, 8, 17, 0.2));
+  }
+  .heritage-hero-banner .promo-slide-copy { position: relative; z-index: 2; max-width: 100%; text-shadow: 0 1px 6px rgba(0, 0, 0, 0.55); }
+  .heritage-hero-banner .promo-cta { text-shadow: none; }
+}
