@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 520">
+  <defs>
+    <linearGradient id="heroGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#6B1D2F"/>
+      <stop offset="55%" stop-color="#4A1220"/>
+      <stop offset="100%" stop-color="#1B4332"/>
+    </linearGradient>
+    <radialGradient id="flameGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FFD166" stop-opacity="0.85"/>
+      <stop offset="55%" stop-color="#E07A22" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#E07A22" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="900" height="520" rx="28" fill="url(#heroGrad)"/>
+
+  <!-- Centre the diya artwork (left panel removed) -->
+  <g transform="translate(-145,0)">
+
+  <!-- Slowly Rotating Sacred Mandala Rings -->
+  <g transform="translate(590, 260)">
+    <circle r="195" fill="none" stroke="#D4AF37" stroke-width="2" stroke-dasharray="10 8" opacity="0.55">
+      <animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="36s" repeatCount="indefinite"/>
+    </circle>
+    <circle r="150" fill="none" stroke="#E07A22" stroke-width="2.5" stroke-dasharray="14 6" opacity="0.75">
+      <animateTransform attributeName="transform" type="rotate" from="360" to="0" dur="24s" repeatCount="indefinite"/>
+    </circle>
+  </g>
+
+  <!-- Pulsing Warm Diya Aura -->
+  <circle cx="590" cy="235" r="125" fill="url(#flameGlow)">
+    <animate attributeName="r" values="110;138;110" dur="2.6s" repeatCount="indefinite"/>
+    <animate attributeName="opacity" values="0.75;1;0.75" dur="2.6s" repeatCount="indefinite"/>
+  </circle>
+
+  <!-- Heritage Palace Arch -->
+  <path d="M485 385 L485 225 Q590 105 695 225 L695 385 Z" fill="#FDF8F0" opacity="0.11" stroke="#D4AF37" stroke-width="3"/>
+
+  <!-- Ornate Golden Diya Base -->
+  <path d="M525 305 L655 305 L630 348 L550 348 Z" fill="#D4AF37" stroke="#FDF8F0" stroke-width="2"/>
+  <ellipse cx="590" cy="305" rx="65" ry="12" fill="#F3E5AB"/>
+
+  <!-- Animated Flickering Outer & Inner Diya Flame -->
+  <g transform="translate(590, 298)">
+    <path d="M0 -88 C32 -48 32 -10 0 0 C-32 -10 -32 -48 0 -88 Z" fill="#E07A22">
+      <animateTransform attributeName="transform" type="scale" values="1 1; 1.05 1.1; 0.96 0.98; 1.03 1.06; 1 1" dur="1.8s" repeatCount="indefinite"/>
+    </path>
+    <path d="M0 -64 C17 -35 17 -8 0 -2 C-17 -8 -17 -35 0 -64 Z" fill="#FFD166">
+      <animateTransform attributeName="transform" type="scale" values="1 1; 0.94 1.08; 1.04 0.97; 1 1" dur="1.4s" repeatCount="indefinite"/>
+    </path>
+    <ellipse cx="0" cy="-16" rx="6" ry="12" fill="#FFFDF5"/>
+  </g>
+
+  <!-- Floating Sparkles -->
+  <circle cx="495" cy="185" r="4" fill="#FFD166">
+    <animate attributeName="opacity" values="0.2;1;0.2" dur="2.1s" repeatCount="indefinite"/>
+  </circle>
+  <circle cx="685" cy="175" r="5" fill="#FFD166">
+    <animate attributeName="opacity" values="1;0.2;1" dur="2.5s" repeatCount="indefinite"/>
+  </circle>
+  <circle cx="660" cy="240" r="3" fill="#F3E5AB">
+    <animate attributeName="opacity" values="0.3;0.9;0.3" dur="1.7s" repeatCount="indefinite"/>
+  </circle>
+
+  </g>
+</svg>

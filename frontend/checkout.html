@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Secure Checkout — HeritageKart</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="top-strip">🛡️ Secure Checkout • UPI, Card &amp; COD Demo Gateway</div>
+
+  <header class="navbar">
+    <div class="container nav-container">
+      <a href="index.html" class="logo">
+        <img src="/images/hk.png" alt="HeritageKart Logo" class="logo-img" />
+        <div class="logo-text">Heritage<span>Kart</span></div>
+      </a>
+      <button id="navToggle" class="nav-toggle" type="button" aria-label="Toggle Menu">☰</button>
+      <ul id="navLinks" class="nav-links"></ul>
+      <div class="nav-actions">
+        <a href="cart.html" class="cart-pill">🛒 Cart <span id="cartCountBadge" class="cart-badge">0</span></a>
+        <span id="navAuthArea"></span>
+      </div>
+    </div>
+  </header>
+
+  <section class="page-banner">
+    <div class="container">
+      <h1>Secure Checkout</h1>
+      <p>Your payment stays protected until the artisan dispatches and you receive your order.</p>
+    </div>
+  </section>
+
+  <main class="container">
+    <div id="checkoutAlert"></div>
+
+    <!-- Order Success Screen -->
+    <div id="orderSuccessBox" class="card-panel hidden" style="text-align:center; padding:2.4rem; margin:1.8rem 0; border:2px solid var(--dark-green);">
+      <div style="font-size:3rem; margin-bottom:0.5rem;">🎉</div>
+      <h2 style="color:var(--dark-green); margin-bottom:0.5rem;">Order Placed &amp; Payment Secured!</h2>
+      <p id="orderSuccessDetails" style="max-width:600px; margin:0 auto 1.4rem;"></p>
+      <div style="display:flex; justify-content:center; gap:0.9rem; flex-wrap:wrap;">
+        <a href="dashboard.html" class="btn btn-green">Track Live Order Timeline →</a>
+        <a href="products.html" class="btn btn-outline">Continue Shopping</a>
+      </div>
+    </div>
+
+    <div id="checkoutLayout" class="two-col-layout">
+      <form id="checkoutForm" class="card-panel">
+        <h2 style="margin-bottom:0.9rem;">1. Delivery &amp; Billing Details</h2>
+        <div class="form-group" style="margin-bottom:0.85rem;">
+          <label for="shippingName">Recipient Full Name</label>
+          <input id="shippingName" type="text" class="form-control" required />
+        </div>
+        <div class="form-group" style="margin-bottom:0.85rem;">
+          <label for="shippingPhone">Contact Mobile</label>
+          <input id="shippingPhone" type="tel" class="form-control" required />
+        </div>
+        <div class="form-group" style="margin-bottom:0.85rem;">
+          <label for="shippingAddress">Shipping Address (with 6-digit PIN Code)</label>
+          <textarea id="shippingAddress" class="form-control" rows="2" required></textarea>
+        </div>
+        <div class="form-group" style="margin-bottom:1.2rem;">
+          <label for="billingAddress">Billing Address (for AML / Fraud verification)</label>
+          <textarea id="billingAddress" class="form-control" rows="2" placeholder="Leave same as shipping address unless different"></textarea>
+        </div>
+
+        <h2 style="margin-bottom:0.4rem;">2. Coupons &amp; Gift Cards</h2>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.8rem; margin-bottom:1.2rem;">
+          <div class="form-group">
+            <label for="checkoutCouponInput">Promo Coupon</label>
+            <div style="display:flex; gap:0.4rem;">
+              <input id="checkoutCouponInput" type="text" class="form-control" placeholder="UTSAV15" />
+              <button id="checkoutCouponBtn" type="button" class="btn btn-outline btn-sm">Apply</button>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="giftCardInput">Gift Card (e.g. DIWALI1000)</label>
+            <div style="display:flex; gap:0.4rem;">
+              <input id="giftCardInput" type="text" class="form-control" placeholder="HKGIFT500" />
+              <button id="applyGiftCardBtn" type="button" class="btn btn-outline btn-sm">Redeem</button>
+            </div>
+          </div>
+        </div>
+
+        <h2 style="margin-bottom:0.4rem;">3. Payment Method</h2>
+        <div class="payment-options">
+          <label class="payment-option">
+            <input type="radio" name="paymentMethod" value="UPI" checked />
+            <div>
+              <strong>📱 UPI Instant Pay (QR / VPA Demo)</strong>
+              <div style="font-size:0.82rem; color:var(--muted);">GPay, PhonePe, Paytm, BHIM UPI simulation</div>
+            </div>
+          </label>
+          <label class="payment-option">
+            <input type="radio" name="paymentMethod" value="Card" />
+            <div>
+              <strong>💳 Credit / Debit Card (Demo Gateway)</strong>
+              <div style="font-size:0.82rem; color:var(--muted);">Visa / Mastercard / RuPay BIN simulation</div>
+            </div>
+          </label>
+          <label class="payment-option">
+            <input type="radio" name="paymentMethod" value="Cash on Delivery" />
+            <div>
+              <strong>💵 Cash on Delivery (COD)</strong>
+              <div style="font-size:0.82rem; color:var(--muted);">Pay on doorstep arrival</div>
+            </div>
+          </label>
+        </div>
+
+        <!-- Dynamic Interactive UPI / Card Transaction UI -->
+        <div id="upiDemoPanel" class="payment-subpanel">
+          <strong style="color:var(--maroon);">📱 UPI Transaction Simulator</strong>
+          <div style="display:flex; gap:1rem; align-items:center; margin-top:0.65rem; flex-wrap:wrap;">
+            <div style="width:92px; height:92px; background:#FFF; border:2px solid var(--maroon); border-radius:8px; display:grid; place-items:center; font-size:0.72rem; text-align:center; padding:0.35rem; font-weight:700;">
+              [DEMO UPI QR]<br />heritagekart@sbi
+            </div>
+            <div style="flex:1; min-width:200px;">
+              <label style="font-size:0.82rem; font-weight:700;">Enter UPI ID / VPA</label>
+              <input id="upiIdInput" type="text" class="form-control" value="aarav@okhdfcbank" placeholder="yourname@okaxis" />
+              <small style="color:var(--dark-green);">✓ Instant simulated VPA verification ready</small>
+            </div>
+          </div>
+        </div>
+
+        <div id="cardDemoPanel" class="payment-subpanel hidden">
+          <strong style="color:var(--maroon);">💳 Online Card Transaction Simulator</strong>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.7rem; margin-top:0.65rem;">
+            <div class="form-group" style="grid-column:1 / -1;">
+              <label>Card Number (16 digits demo)</label>
+              <input id="cardNumberInput" type="text" class="form-control" value="4532 0199 8821 4410" maxlength="19" />
+            </div>
+            <div class="form-group">
+              <label>Expiry (MM/YY)</label>
+              <input id="cardExpiryInput" type="text" class="form-control" value="08/29" maxlength="5" />
+            </div>
+            <div class="form-group">
+              <label>CVV (Demo)</label>
+              <input id="cardCvvInput" type="password" class="form-control" value="123" maxlength="3" />
+            </div>
+          </div>
+        </div>
+
+        <button id="placeOrderBtn" type="submit" class="btn btn-primary" style="width:100%;">
+          Authorize Payment &amp; Place Order
+        </button>
+      </form>
+
+      <aside class="card-panel">
+        <h2 style="margin-bottom:1rem;">Order Summary</h2>
+        <div id="checkoutItemsList" style="margin-bottom:1rem;"></div>
+        <div class="summary-row"><span>Subtotal</span><strong id="checkoutSubtotal">₹0</strong></div>
+        <div class="summary-row hidden" id="coDiscountRow">
+          <span style="color:var(--dark-green);">Coupon Savings</span>
+          <strong id="coDiscount" style="color:var(--dark-green);">-₹0</strong>
+        </div>
+        <div class="summary-row hidden" id="coGiftRow">
+          <span style="color:var(--dark-green);">Gift Card Applied</span>
+          <strong id="coGift" style="color:var(--dark-green);">-₹0</strong>
+        </div>
+        <div class="summary-row"><span>Insured Shipping</span><strong id="checkoutShipping">₹0</strong></div>
+        <div class="summary-row summary-total">
+          <span>Payable Total</span>
+          <span id="checkoutTotal">₹0</span>
+        </div>
+        <p id="amlHint" class="alert alert-info hidden" style="margin-top:0.8rem; font-size:0.82rem;">
+          🛡️ Orders above ₹20,000 enter FinOps AML verification (PAN / Form 26AS compliance).
+        </p>
+      </aside>
+    </div>
+  </main>
+
+  <!-- Simulated Online Payment Gateway Processing Modal -->
+  <div id="paymentGatewayModal" class="modal-backdrop hidden">
+    <div class="modal-card" style="max-width:420px; text-align:center;">
+      <div style="font-size:2.4rem; margin-bottom:0.5rem;">🔐</div>
+      <h3>Processing Payment...</h3>
+      <p id="gatewayModalMsg" style="color:var(--muted); margin:0.65rem 0;">
+        Connecting to the payment gateway...
+      </p>
+      <div style="height:8px; background:var(--cream-dark); border-radius:999px; overflow:hidden; margin-top:1rem;">
+        <div id="gatewayProgressBar" style="width:20%; height:100%; background:var(--saffron); transition:width 0.45s ease;"></div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <div class="container">
+      <div class="footer-bar">
+        <div class="footer-legal">
+          <span>© 2026 HeritageKart • Indian Handicrafts Marketplace</span>
+          <span class="footer-sep">•</span>
+          <a href="terms.html">Privacy</a>
+          <span class="footer-sep">•</span>
+          <a href="terms.html">Terms</a>
+        </div>
+        <button type="button" class="back-to-top" id="backToTopBtn">↑ Back to Top</button>
+      </div>
+    </div>
+  </footer>
+
+  <div id="toast" class="toast-box"></div>
+  <script src="js/api.js"></script>
+  <script src="js/checkout.js"></script>
+</body>
+</html>

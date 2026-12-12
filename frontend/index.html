@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HeritageKart — India’s Heritage, Delivered to Your Doorstep</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <!-- Shared Dynamic Role-Aware Navigation Bar -->
+  <header class="navbar">
+    <div class="container nav-container">
+      <a href="index.html" class="logo">
+        <img src="/images/hk.png" alt="HeritageKart Logo" class="logo-img" />
+        <div class="logo-text">Heritage<span>Kart</span></div>
+      </a>
+
+      <button id="navToggle" class="nav-toggle" type="button" aria-label="Toggle Menu">☰</button>
+
+      <!-- Populated dynamically by api.js based on authentication & role -->
+      <ul id="navLinks" class="nav-links"></ul>
+
+      <div class="nav-actions">
+        <a href="cart.html" class="cart-pill">
+          🛒 Cart <span id="cartCountBadge" class="cart-badge">0</span>
+        </a>
+        <span id="navAuthArea">
+          <a href="login.html" class="btn btn-secondary btn-sm">Login / Register</a>
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Featured Collections — big modern ecommerce banner carousel -->
+    <!-- <section class="section" style="padding:1.2rem 0 0;">
+      <div class="container">
+        <div class="promo-heading">
+          <div>
+            <span class="featured-eyebrow">✦ CURATED FOR YOU</span>
+            <h2>Featured Collections</h2>
+          </div>
+          <a href="products.html" class="featured-explore">Explore All <span>→</span></a>
+        </div>
+        <div class="promo-carousel" id="promoCarousel">
+          <div class="promo-stage" id="promoStage">
+            <p style="color:var(--muted);">Loading featured collections…</p>
+          </div>
+          <div class="promo-dots" id="promoDots"></div>
+        </div>
+      </div>
+    </section> -->
+
+<!-- HERITAGEKART CATEGORY NAVIGATION -->
+<section class="craft-category-section">
+  <div class="container">
+    <div id="homeCategoryTabs" class="craft-category-tabs">
+
+      <button type="button" class="craft-category-tab active"
+        data-category="All">
+        <span class="craft-category-icon">✨</span>
+        <span>For You</span>
+      </button>
+
+      <button type="button" class="craft-category-tab"
+        data-category="Textiles">
+        <span class="craft-category-icon">🧵</span>
+        <span>Textiles</span>
+      </button>
+
+      <button type="button" class="craft-category-tab"
+        data-category="Paintings">
+        <span class="craft-category-icon">🎨</span>
+        <span>Paintings & Art</span>
+      </button>
+
+      <button type="button" class="craft-category-tab"
+        data-category="Pottery">
+        <span class="craft-category-icon">🏺</span>
+        <span>Pottery</span>
+      </button>
+
+      <button type="button" class="craft-category-tab"
+        data-category="Jewellery">
+        <span class="craft-category-icon">💎</span>
+        <span>Jewellery</span>
+      </button>
+
+      <button type="button" class="craft-category-tab"
+        data-category="Home Decor">
+        <span class="craft-category-icon">🪔</span>
+        <span>Home Decor</span>
+      </button>
+
+      <button type="button" class="craft-category-tab"
+        data-category="Toys">
+        <span class="craft-category-icon">🧸</span>
+        <span>Toys & Gifts</span>
+      </button>
+
+      <button type="button" class="craft-category-tab"
+        data-category="All" data-explore="true">
+        <span class="craft-category-icon">🛍️</span>
+        <span>Explore All</span>
+      </button>
+
+    </div>
+  </div>
+</section>
+
+
+<!-- MODERN HERITAGEKART COLLECTION BANNER -->
+<section class="heritage-hero-banner">
+  <div class="container">
+    <div class="promo-carousel" id="promoCarousel">
+      <div class="promo-stage" id="promoStage">
+        <div class="promo-loading">
+          Discover India's finest handcrafted treasures...
+        </div>
+      </div>
+
+      <div class="promo-dots" id="promoDots"></div>
+    </div>
+  </div>
+</section>
+<!-- END COLLECTION BANNER -->
+
+<!-- END CATEGORY NAVIGATION -->
+    <!-- 3. All Products Feed -->
+    <section class="section">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <h2>Discover Heritage Treasures</h2>
+            <p>Explore authentic handcrafted treasures from across India.</p>
+          </div>
+          <a href="products.html" class="btn btn-outline btn-sm">View All Products →</a>
+        </div>
+
+        <div id="featuredProductsGrid" class="products-grid">
+          <p>Loading handicrafts...</p>
+        </div>
+
+        <div class="load-more-wrap">
+          <button type="button" id="loadMoreBtn" class="btn btn-outline hidden">Load More Products</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Promotional Banner (Admin Announcements) -->
+    <section class="container section" style="padding-top:0;">
+      <div id="homeAnnouncementsBanner" class="announcements-banner hidden">
+        <div class="announce-inner">
+          <div class="announce-content">
+            <h2 id="announceTitle">✨ Celebrate Indian Craftsmanship</h2>
+            <p id="announceMessage">Use promotional code <strong>UTSAV15</strong> for 15% OFF (up to ₹600).</p>
+          </div>
+          <div class="announce-actions">
+            <a href="products.html" class="btn btn-primary">Shop All Crafts →</a>
+            <a href="products.html?category=Artisan%20Gifts" class="btn btn-outline" style="color:#FDF8F0; border-color:#D4AF37;">Gift Hampers</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Browse by State Section -->
+    <section id="browse-states" class="section section-alt">
+      <div class="container">
+        <div class="section-header states-section-header">
+  <div>
+    <h2>Browse by Indian State</h2>
+    <p>Select any state to discover its signature GI-tagged handicrafts and folk art</p>
+  </div>
+
+  <a href="states.html" class="btn btn-outline btn-sm states-explore-btn">
+    Explore More States →
+  </a>
+</div>
+
+        <div id="statesGrid" class="states-grid">
+  <p>Loading regional craft states...</p>
+</div>
+    </section>
+
+<!-- HERITAGE GIFT STUDIO -->
+<section id="heritage-gift-studio" class="section gift-studio-section">
+  <div class="container">
+
+    <div class="gift-studio-heading">
+      <div>
+        <span class="gift-eyebrow">✦ A THOUGHTFUL WAY TO GIFT</span>
+        <h2>Heritage Gift Studio</h2>
+        <p>Create a beautiful gift collection from India's finest
+          regional handicrafts. You choose the budget, we find the treasures.</p>
+      </div>
+      <div class="gift-heading-icon">🎁</div>
+    </div>
+
+    <div class="gift-builder">
+
+      <!-- LEFT: GIFT PREFERENCES -->
+      <div class="gift-panel gift-preferences">
+        <div class="gift-panel-title">
+          <span class="gift-step">01</span>
+          <div>
+            <h3>Design your gift</h3>
+            <p>Tell us what your recipient would love.</p>
+          </div>
+        </div>
+
+        <div class="gift-budget-area">
+          <label for="giftBudget">Your gift budget</label>
+          <div class="gift-budget-value" id="giftBudgetValue">₹5,000</div>
+
+          <input
+            type="range"
+            id="giftBudget"
+            min="500"
+            max="15000"
+            step="250"
+            value="5000"
+          />
+
+          <div class="gift-range-labels">
+            <span>₹500</span>
+            <span>₹15,000</span>
+          </div>
+        </div>
+
+        <div class="gift-field">
+          <label>Your recipient loves</label>
+          <p class="gift-field-hint">Choose one or more interests.</p>
+
+          <div id="giftCategoryOptions" class="gift-category-options">
+            <span class="gift-loading">Loading available interests...</span>
+          </div>
+        </div>
+
+        <div class="gift-field">
+          <label for="giftState">Explore a particular Indian state</label>
+          <p class="gift-field-hint">Optional — discover regional treasures.</p>
+
+          <select id="giftState" class="gift-state-select">
+            <option value="">Any state — surprise me</option>
+          </select>
+        </div>
+
+        <button type="button" id="buildGiftBtn" class="btn btn-primary gift-build-btn">
+          ✨ Create My Gift Bundle
+        </button>
+
+        <p class="gift-preference-note">
+          🪔 Every recommendation comes from our verified artisan catalogue.
+        </p>
+      </div>
+
+      <!-- RIGHT: GENERATED BUNDLE -->
+      <div class="gift-panel gift-result-panel">
+
+        <div class="gift-panel-title">
+          <span class="gift-step">02</span>
+          <div>
+            <h3>Your curated collection</h3>
+            <p>A little piece of India's heritage, selected for you.</p>
+          </div>
+        </div>
+
+        <div id="giftBundleContent" class="gift-bundle-content">
+          <div class="gift-empty-state">
+            <div class="gift-empty-icon">🎀</div>
+            <h3>Your gift story starts here</h3>
+            <p>Set your budget and preferences, then let us create
+              a beautiful collection of Indian handicrafts.</p>
+            <span>✨ Made with love, inspired by India.</span>
+          </div>
+        </div>
+
+        <div id="giftBundleSummary" class="gift-bundle-summary hidden">
+          <div class="gift-total-row">
+            <div>
+              <span>Bundle total</span>
+              <small id="giftItemCount">0 items selected</small>
+            </div>
+            <strong id="giftBundleTotal">₹0</strong>
+          </div>
+
+          <div class="gift-budget-status" id="giftBudgetStatus"></div>
+
+          <div class="gift-actions">
+            <button type="button" id="addGiftToCartBtn"
+              class="btn btn-primary gift-cart-btn">
+              🛒 Add Bundle to Cart
+            </button>
+
+            <button type="button" id="reshuffleGiftBtn"
+              class="btn btn-outline gift-reshuffle-btn">
+              ↻ Reshuffle
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</section>
+<!-- END HERITAGE GIFT STUDIO -->
+
+
+    <!-- 5. Why HeritageKart is Different -->
+    <section class="section">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <h2>Why HeritageKart is Different</h2>
+            <p>Simple promises, honestly kept</p>
+          </div>
+        </div>
+
+        <div class="why-grid">
+          <div class="why-card">
+            <span class="emoji">🛡️</span>
+            <h3>Verified Sellers</h3>
+            <p>Every seller is visited and checked on-site before they can list a single product.</p>
+          </div>
+          <div class="why-card">
+            <span class="emoji">🏺</span>
+            <h3>GI Authenticity Proof</h3>
+            <p>State origin, artisan story and downloadable GI certificate with every delivered order.</p>
+          </div>
+          <div class="why-card">
+            <span class="emoji">💳</span>
+            <h3>Protected Payments</h3>
+            <p>Your money is held safely until you receive the product. Refunds are quick and simple.</p>
+          </div>
+          <div class="why-card">
+            <span class="emoji">🚚</span>
+            <h3>Fast Dispatch</h3>
+            <p>Dispatch windows are shown up front, so you know exactly when your craft ships.</p>
+          </div>
+        </div>
+
+        <div class="perk-strip">
+          <div>✓ GI-Tagged Crafts</div>
+          <div>✓ Free Shipping ₹1,999+</div>
+          <div>✓ 7-Day Easy Returns</div>
+          <div>✓ GST Tax Invoice</div>
+          <div>✓ Support 7 Days a Week</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer>
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <h3>🪔 HeritageKart</h3>
+          <p>India’s Heritage, Delivered to Your Doorstep. Empowering verified regional artisans across India.</p>
+
+          <form id="newsletterForm" class="newsletter-form">
+            <input type="email" id="newsletterEmail" placeholder="Your email address" aria-label="Email address" required />
+            <button type="submit" class="btn-subscribe">Join</button>
+          </form>
+          <p id="newsletterNote" class="newsletter-note">Craft stories, new drops &amp; offers. No spam.</p>
+
+          <div class="social-icons">
+            <a href="#" aria-label="Instagram" title="Instagram">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.2c3.2 0 3.6 0 4.9.07 1.2.05 1.8.25 2.2.42.6.22 1 .48 1.4.9.4.4.7.8.9 1.4.17.4.37 1 .42 2.2.06 1.3.07 1.7.07 4.9s0 3.6-.07 4.9c-.05 1.2-.25 1.8-.42 2.2a3.8 3.8 0 0 1-.9 1.4c-.4.4-.8.7-1.4.9-.4.17-1 .37-2.2.42-1.3.06-1.7.07-4.9.07s-3.6 0-4.9-.07c-1.2-.05-1.8-.25-2.2-.42a3.8 3.8 0 0 1-1.4-.9 3.8 3.8 0 0 1-.9-1.4c-.17-.4-.37-1-.42-2.2C2.21 15.6 2.2 15.2 2.2 12s0-3.6.07-4.9c.05-1.2.25-1.8.42-2.2.22-.6.48-1 .9-1.4.4-.4.8-.7 1.4-.9.4-.17 1-.37 2.2-.42C8.4 2.21 8.8 2.2 12 2.2Zm0 1.8c-3.15 0-3.5.01-4.75.07-.9.04-1.4.2-1.7.32-.43.17-.74.37-1.06.7-.32.3-.52.6-.7 1.05-.12.3-.28.8-.32 1.7C3.4 8.5 3.4 8.85 3.4 12s.01 3.5.07 4.75c.04.9.2 1.4.32 1.7.17.43.37.74.7 1.06.3.32.6.52 1.05.7.3.12.8.28 1.7.32 1.25.06 1.6.07 4.75.07s3.5-.01 4.75-.07c.9-.04 1.4-.2 1.7-.32.43-.17.74-.37 1.06-.7.32-.3.52-.6.7-1.05.12-.3.28-.8.32-1.7.06-1.25.07-1.6.07-4.75s-.01-3.5-.07-4.75c-.04-.9-.2-1.4-.32-1.7a2.9 2.9 0 0 0-.7-1.06 2.9 2.9 0 0 0-1.05-.7c-.3-.12-.8-.28-1.7-.32C15.5 4.01 15.15 4 12 4Zm0 3.1a4.9 4.9 0 1 1 0 9.8 4.9 4.9 0 0 1 0-9.8Zm0 1.8a3.1 3.1 0 1 0 0 6.2 3.1 3.1 0 0 0 0-6.2Zm5.1-2.1a1.15 1.15 0 1 1 0 2.3 1.15 1.15 0 0 1 0-2.3Z"/></svg>
+            </a>
+            <a href="#" aria-label="Facebook" title="Facebook">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12a10 10 0 1 0-11.56 9.88v-6.99H7.9V12h2.54V9.8c0-2.5 1.49-3.89 3.77-3.89 1.1 0 2.24.2 2.24.2v2.46h-1.26c-1.24 0-1.63.77-1.63 1.56V12h2.78l-.45 2.89h-2.33v6.99A10 10 0 0 0 22 12Z"/></svg>
+            </a>
+            <a href="#" aria-label="YouTube" title="YouTube">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23.5 6.9a3 3 0 0 0-2.1-2.12C19.55 4.27 12 4.27 12 4.27s-7.55 0-9.4.51A3 3 0 0 0 .5 6.9 31.4 31.4 0 0 0 0 12a31.4 31.4 0 0 0 .5 5.1 3 3 0 0 0 2.1 2.12c1.85.51 9.4.51 9.4.51s7.55 0 9.4-.51a3 3 0 0 0 2.1-2.12A31.4 31.4 0 0 0 24 12a31.4 31.4 0 0 0-.5-5.1ZM9.6 15.6V8.4l6.2 3.6-6.2 3.6Z"/></svg>
+            </a>
+          </div>
+        </div>
+
+        <div>
+          <h4>Shop</h4>
+          <ul>
+            <li><a href="index.html">Home</a></li>
+            <li><a href="products.html">All Handicrafts</a></li>
+            <li><a href="wishlist.html">Saved Wishlist</a></li>
+            <li><a href="cart.html">Cart</a></li>
+            <li><a href="login.html">Sign In / Register</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4>Popular Crafts</h4>
+          <ul>
+            <li><a href="products.html?category=Madhubani%20Paintings">Madhubani Paintings</a></li>
+            <li><a href="products.html?category=Blue%20Pottery">Jaipur Blue Pottery</a></li>
+            <li><a href="products.html?category=Banarasi%20Sarees">Banarasi Sarees</a></li>
+            <li><a href="products.html?category=Tribal%20Jewellery">Tribal Jewellery</a></li>
+            <li><a href="products.html?category=Pashmina%20Shawls">Pashmina Shawls</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4>Contact Us</h4>
+          <p class="contact-line"><span class="ic">📍</span> Craft Bhavan, Connaught Place, New Delhi - 110001</p>
+          <p class="contact-line"><span class="ic">📞</span> +91 98765 43210</p>
+          <p class="contact-line"><span class="ic">✉️</span> support@heritagekart.in</p>
+          <p class="contact-line"><span class="ic">🕐</span> Mon – Sun, 9 AM to 8 PM IST</p>
+        </div>
+      </div>
+
+      <div class="footer-bar">
+        <div class="footer-legal">
+          <span>© 2026 HeritageKart • Authentic Indian Handicrafts Marketplace</span>
+          <span class="footer-sep">•</span>
+          <a href="terms.html">Privacy</a>
+          <span class="footer-sep">•</span>
+          <a href="terms.html">Terms</a>
+        </div>
+        <button type="button" class="back-to-top" id="backToTopBtn">↑ Back to Top</button>
+      </div>
+    </div>
+  </footer>
+
+  <div id="toast" class="toast-box"></div>
+
+  <script src="js/api.js"></script>
+  <script src="js/home.js"></script>
+</body>
+</html>

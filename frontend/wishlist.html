@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Saved Wishlist — HeritageKart</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="top-strip">❤️ Your Saved Indian Heritage Treasures</div>
+
+  <header class="navbar">
+    <div class="container nav-container">
+      <a href="index.html" class="logo">
+        <img src="/images/hk.png" alt="HeritageKart Logo" class="logo-img" />
+        <div class="logo-text">Heritage<span>Kart</span></div>
+      </a>
+      <button id="navToggle" class="nav-toggle" type="button" aria-label="Toggle Menu">☰</button>
+      <ul id="navLinks" class="nav-links"></ul>
+      <div class="nav-actions">
+        <a href="cart.html" class="cart-pill">🛒 Cart <span id="cartCountBadge" class="cart-badge">0</span></a>
+        <span id="navAuthArea"></span>
+      </div>
+    </div>
+  </header>
+
+  <section class="page-banner">
+    <div class="container">
+      <h1>My Heritage Wishlist</h1>
+      <p>Save crafts while browsing and add them to your cart once signed in as a Buyer.</p>
+    </div>
+  </section>
+
+  <main class="container" style="margin-bottom:3rem;">
+    <div id="wishlistGrid" class="products-grid">
+      <p>Loading saved items...</p>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container">
+      <div class="footer-bottom">© 2026 HeritageKart • India’s Heritage, Delivered to Your Doorstep</div>
+    </div>
+  </footer>
+
+  <script src="js/api.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      const grid = document.getElementById('wishlistGrid');
+      const token = getAuthToken();
+      const user = getStoredUser();
+
+      try {
+        let products = [];
+        if (token && user && user.role === 'buyer') {
+          const data = await apiRequest('/orders/wishlist');
+          products = data.products || [];
+        } else {
+          const ids = getGuestWishlist();
+          const data = await apiRequest('/products/by-ids', {
+            method: 'POST',
+            body: JSON.stringify({ ids })
+          });
+          products = data.products || [];
+        }
+
+        if (products.length === 0) {
+          grid.innerHTML = `
+            <div class="card-panel" style="grid-column:1/-1; text-align:center; padding:2.5rem;">
+              <h3>Your wishlist is empty</h3>
+              <p style="color:var(--muted); margin:0.5rem 0 1rem;">Tap the heart icon on any handicraft to save it here.</p>
+              <a href="products.html" class="btn btn-primary">Explore Handicrafts</a>
+            </div>
+          `;
+          return;
+        }
+        grid.innerHTML = products.map(createProductCardHTML).join('');
+        bindAddToCartButtons(grid);
+      } catch (err) {
+        grid.innerHTML = `<div class="alert alert-error">${escapeHTML(err.message)}</div>`;
+      }
+    });
+  </script>
+</body>
+</html>

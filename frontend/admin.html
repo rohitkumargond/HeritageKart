@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin — HeritageKart</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-container">
+      <a href="admin.html" class="logo">
+        <img src="/images/hk.png" alt="HeritageKart Logo" class="logo-img" />
+        <div class="logo-text">Heritage<span>Kart</span></div>
+      </a>
+      <button id="navToggle" class="nav-toggle" type="button" aria-label="Toggle Menu">☰</button>
+      <ul id="navLinks" class="nav-links"></ul>
+      <div class="nav-actions"><span id="navAuthArea"></span></div>
+    </div>
+  </header>
+
+  <section class="page-banner">
+    <div class="container">
+      <h1>Admin Console</h1>
+      <p>Seller KYC approvals, vouchers, global broadcasts and the audit trail.</p>
+    </div>
+  </section>
+
+  <main class="container" style="margin-bottom:3rem;">
+    <div id="adminAlert"></div>
+
+    <!-- Platform KPIs -->
+    <div class="stats-grid">
+      <div class="stat-card"><span>Platform GMV</span><h3 id="kpiGmv">₹0</h3></div>
+      <div class="stat-card"><span>Held Payments</span><h3 id="kpiEscrow">₹0</h3></div>
+      <div class="stat-card"><span>Verified Sellers</span><h3 id="kpiSellers">0</h3></div>
+      <div class="stat-card"><span>Total Orders</span><h3 id="kpiOrders">0</h3></div>
+    </div>
+
+    <!-- Project Reset (Admin only) -->
+    <div class="card-panel" style="margin-bottom:1.5rem; border-left:5px solid #B91C1C;">
+      <h2 style="margin-bottom:0.5rem;">⚠️ Reset Project (Fresh Start)</h2>
+      <p style="font-size:0.86rem; color:var(--muted); margin-bottom:0.75rem;">
+        Clears all orders, products, sellers, tickets, and data and restores the demo seed state. Use this to start the real project clean.
+      </p>
+      <button id="resetProjectBtn" class="btn btn-danger">Reset Database to Seed State</button>
+      <div id="resetResult" style="margin-top:0.6rem; font-size:0.86rem;"></div>
+    </div>
+
+    <div class="portal-tabs">
+      <button type="button" class="portal-tab active" data-tab="admKycTab">KYC</button>
+      <button type="button" class="portal-tab" data-tab="admBannersTab">Banners</button>
+      <button type="button" class="portal-tab" data-tab="admStatesTab">States</button>
+      <button type="button" class="portal-tab" data-tab="admPromosTab">Promos</button>
+      <button type="button" class="portal-tab" data-tab="admDisputesTab">Disputes</button>
+      <button type="button" class="portal-tab" data-tab="admAuditTab">Audit</button>
+    </div>
+
+    <!-- Banners: edit the big promo banners shown on the home page -->
+    <section id="admBannersTab" class="tab-panel hidden">
+      <div class="card-panel" style="margin-bottom:1.4rem;">
+        <h2 style="margin-bottom:0.4rem;">🖼️ Home Page Banners</h2>
+        <p style="font-size:0.86rem; color:var(--muted); margin-bottom:1rem;">
+          Add or edit the large banners shoppers see on the home page. Upload an image or paste an image path.
+        </p>
+        <form id="bannerForm" class="banner-form-grid">
+          <div class="form-group"><label>Badge (small top text)</label><input id="bnBadge" class="form-control" placeholder="✦ CURATED FOR YOU" /></div>
+          <div class="form-group"><label>Title *</label><input id="bnTitle" class="form-control" placeholder="Jaipur Blue Pottery" required /></div>
+          <div class="form-group"><label>Subtitle</label><input id="bnSubtitle" class="form-control" placeholder="Hand-glazed cobalt artistry" /></div>
+          <div class="form-group"><label>Price text</label><input id="bnPrice" class="form-control" placeholder="From ₹1,599" /></div>
+          <div class="form-group"><label>Theme</label>
+            <select id="bnTheme" class="form-control">
+              <option value="maroon">Maroon</option>
+              <option value="green">Green</option>
+              <option value="saffron">Saffron</option>
+              <option value="plum">Plum</option>
+              <option value="midnight">Midnight</option>
+            </select>
+          </div>
+          <div class="form-group"><label>Button link</label><input id="bnLink" class="form-control" value="products.html" /></div>
+          <div class="form-group" style="grid-column:1/-1;"><label>Banner image</label>
+            <input type="file" id="bnImageFile" class="form-control" accept="image/*" />
+            <small style="color:var(--muted);">Or paste an image path/URL below</small>
+            <div class="banner-img-preview-wrap">
+              <img id="bnImagePreview" class="banner-img-preview" src="/images/home-decor.svg" alt="Banner preview" />
+              <button type="button" id="bnRemoveImg" class="banner-img-remove" title="Remove image">✕</button>
+            </div>
+            <input id="bnImage" class="form-control" value="/images/home-decor.svg" style="margin-top:0.3rem;" />
+          </div>
+          <div style="grid-column:1/-1; display:flex; gap:0.6rem; flex-wrap:wrap;">
+            <button type="submit" class="btn btn-primary" id="bnSubmitBtn">Add Banner</button>
+            <button type="button" class="btn btn-outline hidden" id="bnCancelBtn">Cancel Edit</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card-panel">
+        <h2 style="margin-bottom:0.8rem;">Current Banners</h2>
+        <div id="adminBannersList"></div>
+      </div>
+    </section>
+
+    <!-- 1. Seller KYC Queue -->
+    <section id="admKycTab" class="tab-panel">
+      <div class="card-panel">
+        <h2 style="margin-bottom:0.4rem;">Seller KYC Queue</h2>
+        <p style="font-size:0.86rem; color:var(--muted); margin-bottom:1rem;">
+  🛡️ <strong>Direct Admin Verification:</strong> Inspect the seller's uploaded Pehchan ID, GI certificate, and workshop image proofs below before approving their license.
+</p>
+        <div id="adminKycList"></div>
+      </div>
+    </section>
+
+    <!-- States: admin-managed list used by registration & Browse by State -->
+    <section id="admStatesTab" class="tab-panel hidden">
+      <div class="card-panel" style="margin-bottom:1.4rem;">
+        <h2 style="margin-bottom:0.4rem;">🗺️ Manage States</h2>
+        <p style="font-size:0.86rem; color:var(--muted); margin-bottom:1rem;">
+          Add a state by typing its name. Sellers can then select it when registering, and it appears in "Browse by Indian State".
+        </p>
+        <form id="stateForm" style="display:flex; gap:0.6rem; flex-wrap:wrap; align-items:flex-end;">
+          <div class="form-group" style="flex:1; min-width:220px;"><label for="stateNameInput">State name</label><input id="stateNameInput" class="form-control" placeholder="e.g. Maharashtra" required /></div>
+          <button type="submit" class="btn btn-primary">Add State</button>
+        </form>
+      </div>
+      <div class="card-panel">
+        <h2 style="margin-bottom:0.8rem;">Configured States</h2>
+        <div id="adminStatesList"></div>
+      </div>
+    </section>
+
+    <!-- 2. Promos, Broadcasts & Gift Cards -->
+    <section id="admPromosTab" class="tab-panel hidden">
+      <div class="card-panel" style="margin-bottom:1.5rem;">
+        <h2 style="margin-bottom:0.4rem;">🏠 Home Page Banner Preview</h2>
+        <p style="font-size:0.86rem; color:var(--muted); margin-bottom:0.75rem;">
+          The active announcement below is what shoppers see on the home page banner.
+        </p>
+        <div id="adminBannerPreview" style="background:linear-gradient(120deg, var(--maroon) 0%, #8A243C 55%, var(--dark-green) 100%); color:var(--cream); border-radius:var(--radius-lg); padding:1.5rem 2rem; border:2px solid var(--gold); margin-bottom:0.5rem; min-height:120px; display:flex; align-items:center; justify-content:space-between; gap:1rem; flex-wrap:wrap;">
+          <div style="min-width:0;">
+            <strong id="adminBannerTitle" style="color:var(--gold-soft);">Loading banner...</strong>
+            <p id="adminBannerMessage" style="color:#F6E9D8; margin-top:0.25rem; font-size:0.9rem;"></p>
+          </div>
+          <div style="font-size:0.8rem; color:var(--cream); text-align:right;">
+            <span id="adminBannerStatus" style="display:inline-block; padding:0.15rem 0.6rem; border-radius:999px; background:rgba(255,255,255,0.15); border:1px solid rgba(255,255,255,0.35); margin-bottom:0.4rem;">—</span>
+            <a href="../index.html" target="_blank" class="btn btn-outline btn-sm" style="color:var(--cream); border-color:rgba(255,255,255,0.45);">View on Home Page</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="two-col-layout" style="margin-top:0;">
+        <div class="card-panel">
+          <h2 style="margin-bottom:0.9rem;">🎟️ Launch a Voucher</h2>
+          <form id="createCouponForm" style="margin-bottom:1.4rem;">
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.7rem;">
+              <div class="form-group"><label>Code</label><input id="cpCode" class="form-control" placeholder="FESTIVE20" required /></div>
+              <div class="form-group"><label>Discount %</label><input id="cpPct" type="number" min="1" max="80" class="form-control" required /></div>
+              <div class="form-group"><label>Max Discount Cap (₹)</label><input id="cpCap" type="number" min="50" class="form-control" required /></div>
+              <div class="form-group"><label>Min Order Value (₹)</label><input id="cpMin" type="number" min="0" value="999" class="form-control" required /></div>
+              <div class="form-group"><label>Start Date</label><input id="cpStart" type="date" value="2026-01-01" class="form-control" required /></div>
+              <div class="form-group"><label>Expiry Date</label><input id="cpExpiry" type="date" value="2027-12-31" class="form-control" required /></div>
+            </div>
+            <button type="submit" class="btn btn-primary btn-sm" style="margin-top:0.8rem;">Launch Voucher</button>
+          </form>
+          <h3>Active Vouchers</h3>
+          <div id="adminCouponsList" style="margin-top:0.6rem;"></div>
+        </div>
+
+        <div class="card-panel">
+          <h2 style="margin-bottom:0.9rem;">📢 Global Broadcast</h2>
+          <form id="createAnnounceForm" style="margin-bottom:1.4rem;">
+            <div class="form-group" style="margin-bottom:0.6rem;"><label>Announcement Title</label><input id="annTitle" class="form-control" placeholder="🪔 Diwali Artisan Showcase" required /></div>
+            <div class="form-group" style="margin-bottom:0.6rem;"><label>Message</label><textarea id="annMsg" class="form-control" rows="2" required></textarea></div>
+            <button type="submit" class="btn btn-secondary btn-sm">Publish Broadcast</button>
+          </form>
+
+          <form id="createGiftCardForm" style="margin-bottom:1rem; padding-top:1rem; border-top:1px solid var(--border);">
+            <h3 style="margin-bottom:0.5rem;">🎁 Issue a Gift Card</h3>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.6rem;">
+              <input id="gcCode" class="form-control" placeholder="Code (e.g. CRAFT750)" required />
+              <input id="gcAmount" type="number" min="100" class="form-control" placeholder="Amount ₹" required />
+            </div>
+            <button type="submit" class="btn btn-green btn-sm" style="margin-top:0.6rem;">Issue Gift Card</button>
+          </form>
+          <div id="adminAnnouncementsList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Escalated Disputes -->
+    <section id="admDisputesTab" class="tab-panel hidden">
+      <div class="card-panel">
+        <h2 style="margin-bottom:1rem;">Escalated Disputes</h2>
+        <div id="adminDisputesList"></div>
+      </div>
+    </section>
+
+    <!-- 4. Audit Logs -->
+    <section id="admAuditTab" class="tab-panel hidden">
+      <div class="card-panel">
+        <h2 style="margin-bottom:1rem;">Audit Logs (Read-Only)</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Time</th><th>Role</th><th>Action</th><th>Entity</th><th>Details</th></tr></thead>
+            <tbody id="adminAuditBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Revoke License Confirmation -->
+  <div id="revokeModal" class="modal-backdrop hidden">
+    <div class="modal-card modal-sm">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.8rem;">
+        <h2>⛔ Revoke Seller License</h2>
+        <button type="button" id="closeRevokeModal" class="btn btn-outline btn-sm">✕</button>
+      </div>
+      <div id="revokeTarget" style="background:var(--cream); border:1px solid var(--border); border-radius:10px; padding:0.8rem; margin-bottom:0.9rem; font-size:0.9rem;"></div>
+      <form id="revokeForm">
+        <div class="form-group" style="margin-bottom:1rem;">
+          <label for="revokeReason">Reason (shown to the seller)</label>
+          <textarea id="revokeReason" class="form-control" rows="3" placeholder="Why is this license being revoked?" required></textarea>
+        </div>
+        <button type="submit" class="btn btn-danger" style="width:100%;">Revoke License</button>
+      </form>
+    </div>
+  </div>
+
+  <footer>
+    <div class="container">
+      <div class="footer-bar">
+        <div class="footer-legal">
+          <span>© 2026 HeritageKart • Admin Console</span>
+          <span class="footer-sep">•</span>
+          <a href="terms.html">Terms</a>
+        </div>
+        <button type="button" class="back-to-top" id="backToTopBtn">↑ Back to Top</button>
+      </div>
+    </div>
+  </footer>
+
+  <div id="toast" class="toast-box"></div>
+  <script src="js/api.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>

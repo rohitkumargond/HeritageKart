@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 480">
+  <defs>
+    <linearGradient id="bgPot" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FDF8F0"/>
+      <stop offset="100%" stop-color="#EADBC8"/>
+    </linearGradient>
+    <linearGradient id="cobalt" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1E56A0"/>
+      <stop offset="100%" stop-color="#0F3057"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="480" fill="url(#bgPot)"/>
+  <ellipse cx="300" cy="405" rx="125" ry="18" fill="#D5C2A5"/>
+  <!-- Blue Pottery Vase Body -->
+  <path d="M250 115 L350 115 L335 160 C405 195 415 315 355 395 L245 395 C185 315 195 195 265 160 Z" fill="url(#cobalt)" stroke="#D4AF37" stroke-width="4"/>
+  <!-- Rim -->
+  <ellipse cx="300" cy="115" rx="52" ry="12" fill="#16427A" stroke="#D4AF37" stroke-width="3"/>
+  <!-- Turquoise Floral Band -->
+  <path d="M214 255 Q300 280 386 255 L380 310 Q300 335 220 310 Z" fill="#2EC4B6" opacity="0.9"/>
+  <!-- Floral Arabesques -->
+  <circle cx="300" cy="285" r="24" fill="#FDF8F0" stroke="#0F3057" stroke-width="3"/>
+  <circle cx="300" cy="285" r="11" fill="#D4AF37"/>
+  <circle cx="248" cy="282" r="14" fill="#FDF8F0" stroke="#0F3057" stroke-width="2"/>
+  <circle cx="352" cy="282" r="14" fill="#FDF8F0" stroke="#0F3057" stroke-width="2"/>
+  <circle cx="300" cy="210" r="16" fill="#2EC4B6" stroke="#FDF8F0" stroke-width="3"/>
+  <text x="300" y="445" text-anchor="middle" font-family="Georgia, serif" font-size="16" font-weight="bold" fill="#0F3057">JAIPUR BLUE POTTERY • RAJASTHAN</text>
+</svg>

@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 480">
+  <rect width="600" height="480" fill="#FDF6EA"/>
+  <!-- Saree Silk Fold -->
+  <rect x="110" y="65" width="380" height="335" rx="18" fill="#7A1C32" stroke="#D4AF37" stroke-width="6"/>
+  <!-- Zari Gold Pallu Band -->
+  <rect x="110" y="285" width="380" height="90" fill="#D4AF37"/>
+  <rect x="110" y="295" width="380" height="70" fill="#E07A22" opacity="0.35"/>
+  <!-- Diamond Brocade Motifs -->
+  <g fill="#D4AF37">
+    <polygon points="200,130 220,155 200,180 180,155"/>
+    <polygon points="300,130 320,155 300,180 280,155"/>
+    <polygon points="400,130 420,155 400,180 380,155"/>
+    <polygon points="250,200 270,225 250,250 230,225"/>
+    <polygon points="350,200 370,225 350,250 330,225"/>
+  </g>
+  <!-- Pallu Temple Border -->
+  <g fill="#6B1D2F">
+    <circle cx="170" cy="330" r="14"/>
+    <circle cx="235" cy="330" r="14"/>
+    <circle cx="300" cy="330" r="14"/>
+    <circle cx="365" cy="330" r="14"/>
+    <circle cx="430" cy="330" r="14"/>
+  </g>
+  <text x="300" y="444" text-anchor="middle" font-family="Georgia, serif" font-size="16" font-weight="bold" fill="#6B1D2F">BANARASI ZARI SILK • UTTAR PRADESH</text>
+</svg>

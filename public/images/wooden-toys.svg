@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 480">
+  <rect width="600" height="480" fill="#FDF8F0"/>
+  <!-- Wooden Toy Train Engine & Coaches -->
+  <rect x="95" y="340" width="410" height="16" rx="8" fill="#8D5524"/>
+  <!-- Engine -->
+  <rect x="125" y="220" width="135" height="95" rx="14" fill="#E07A22" stroke="#6B1D2F" stroke-width="3"/>
+  <rect x="195" y="165" width="65" height="65" rx="10" fill="#1B4332" stroke="#D4AF37" stroke-width="3"/>
+  <rect x="145" y="175" width="26" height="48" rx="6" fill="#6B1D2F"/>
+  <circle cx="160" cy="315" r="24" fill="#D4AF37" stroke="#6B1D2F" stroke-width="4"/>
+  <circle cx="228" cy="315" r="24" fill="#D4AF37" stroke="#6B1D2F" stroke-width="4"/>
+  <!-- Coach -->
+  <rect x="290" y="235" width="175" height="80" rx="14" fill="#6B1D2F" stroke="#D4AF37" stroke-width="3"/>
+  <circle cx="335" cy="275" r="16" fill="#FDF8F0"/>
+  <circle cx="420" cy="275" r="16" fill="#FDF8F0"/>
+  <circle cx="335" cy="315" r="22" fill="#E07A22" stroke="#1B4332" stroke-width="4"/>
+  <circle cx="420" cy="315" r="22" fill="#E07A22" stroke="#1B4332" stroke-width="4"/>
+  <!-- Lacquered Ring Toy -->
+  <circle cx="455" cy="145" r="34" fill="#D4AF37" stroke="#6B1D2F" stroke-width="3"/>
+  <circle cx="455" cy="145" r="14" fill="#1B4332"/>
+  <text x="300" y="425" text-anchor="middle" font-family="Georgia, serif" font-size="16" font-weight="bold" fill="#1B4332">CHANNAPATNA WOODEN TOYS • KARNATAKA</text>
+</svg>

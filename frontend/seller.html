@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Seller Artisan Portal — HeritageKart</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-container">
+      <a href="index.html" class="logo">
+        <img src="/images/hk.png" alt="HeritageKart Logo" class="logo-img" />
+        <div class="logo-text">Heritage<span>Kart</span></div>
+      </a>
+      <button id="navToggle" class="nav-toggle" type="button" aria-label="Toggle Menu">☰</button>
+      <ul id="navLinks" class="nav-links"></ul>
+      <div class="nav-actions"><span id="navAuthArea"></span></div>
+    </div>
+  </header>
+
+  <section class="page-banner">
+    <div class="container">
+      <h1 id="sellerBannerTitle">Artisan Seller Portal</h1>
+      <p id="sellerBannerMeta">Loading guild credentials...</p>
+    </div>
+  </section>
+
+  <main class="container" style="margin-bottom:3rem;">
+    <div id="sellerAlert"></div>
+    <div id="viewOnlyBanner" class="alert alert-info hidden"></div>
+
+    <!-- Summary KPIs -->
+    <div class="stats-grid">
+      <div class="stat-card"><span>KYC Status</span><h3 id="statKyc" style="font-size:1.25rem;">-</h3></div>
+      <div class="stat-card"><span>Gross Sales</span><h3 id="statGross">₹0</h3></div>
+      <div class="stat-card"><span>TDS (1%)</span><h3 id="statTds">₹0</h3></div>
+      <div class="stat-card"><span>Withdrawable</span><h3 id="statWithdrawable">₹0</h3></div>
+    </div>
+
+    <div class="portal-tabs">
+      <button type="button" class="portal-tab active" data-tab="sCatalogTab">Products</button>
+      <button type="button" class="portal-tab" data-tab="sOrdersTab">Orders</button>
+      <button type="button" class="portal-tab" data-tab="sReturnsTab">Returns</button>
+      <button type="button" class="portal-tab" data-tab="sPaymentsTab">Payments</button>
+      <button type="button" class="portal-tab" data-tab="sKycTab" id="kycTabBtn">KYC</button>
+      <button type="button" class="portal-tab" data-tab="sSupportTab">Support</button>
+    </div>
+
+    <!-- 1. Inventory Management (Geographic Lock + NEW Engine) -->
+    <section id="sCatalogTab" class="tab-panel">
+      <div class="card-panel" style="margin-bottom:1.5rem;">
+        <h2 style="margin-bottom:0.6rem;">➕ Publish New Product</h2>
+        <form id="sellerProductForm">
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:0.85rem;">
+            <div class="form-group"><label>Product Name</label><input id="spName" class="form-control" required /></div>
+            <div class="form-group"><label>MRP (₹)</label><input id="spMrp" type="number" min="1" class="form-control" required /></div>
+            <div class="form-group"><label>Selling Price (₹)</label><input id="spPrice" type="number" min="1" class="form-control" required /></div>
+            <div class="form-group"><label>Live Stock</label><input id="spStock" type="number" min="0" class="form-control" required /></div>
+            <div class="form-group"><label>Dispatch Lead Hours</label><input id="spHours" type="number" min="1" value="24" class="form-control" required /></div>
+            <div class="form-group"><label>Dispatch Minutes</label><input id="spMinutes" type="number" min="0" max="59" value="0" class="form-control" required /></div>
+            <div class="form-group">
+              <label>Artwork Image</label>
+              <input type="file" id="spImage" class="form-control" accept="image/*" />
+              <img id="spImagePreview" class="img-preview hidden" alt="Image preview" />
+              <small style="color:var(--muted); margin-left:1rem; display:block;">Or <a href="#" class="small-text">choose from examples</a></small>
+            </div>
+          </div>
+          <div class="form-group" style="margin-top:0.8rem;"><label>Description</label><textarea id="spDesc" class="form-control" rows="2" required></textarea></div>
+          <div class="form-group" style="margin:0.8rem 0 1rem;"><label>Know the Heritage Story</label><textarea id="spStory" class="form-control" rows="2" required></textarea></div>
+          <button id="publishProductBtn" type="submit" class="btn btn-primary">Publish Product</button>
+        </form>
+      </div>
+
+      <div class="card-panel">
+        <h2 style="margin-bottom:1rem;">My Listed Products</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Product</th><th>State</th><th>MRP / Price</th><th>Stock</th><th>Dispatch</th><th>Badge</th><th>Actions</th></tr>
+            </thead>
+            <tbody id="sellerProductsTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Incoming Orders -->
+    <section id="sOrdersTab" class="tab-panel hidden">
+      <div class="card-panel">
+        <h2 style="margin-bottom:1rem;">Incoming Orders</h2>
+        <div id="sellerOrdersList"></div>
+      </div>
+    </section>
+
+    <!-- 3. Buyer Return Requests -->
+    <section id="sReturnsTab" class="tab-panel hidden">
+      <div class="card-panel">
+        <h2 style="margin-bottom:1rem;">Return Requests</h2>
+        <div id="sellerReturnsList"></div>
+      </div>
+    </section>
+
+    <!-- 4. Payouts -->
+    <section id="sPaymentsTab" class="tab-panel hidden">
+      <div class="two-col-layout" style="margin-top:0;">
+        <div class="card-panel">
+          <h2 style="margin-bottom:0.5rem;">🏦 Request Bank Payout</h2>
+          <p id="coolingGateInfo" class="alert alert-info" style="font-size:0.85rem;"></p>
+          <form id="withdrawalForm">
+            <div class="form-group" style="margin-bottom:0.9rem;">
+              <label for="withdrawAmount">Payout Amount (Minimum ₹1,000)</label>
+              <input id="withdrawAmount" type="number" min="1000" class="form-control" placeholder="e.g. 2000" required />
+            </div>
+            <button type="submit" class="btn btn-green">Request RTGS / NEFT Payout</button>
+          </form>
+        </div>
+
+        <div class="card-panel">
+          <h2 style="margin-bottom:0.5rem;">Payout Progress</h2>
+          <p style="font-size:0.85rem; color:var(--muted); margin-bottom:1rem;">Follow each payout along the line below.</p>
+          <div id="withdrawalsList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. KYC (hidden automatically once verified) -->
+    <section id="sKycTab" class="tab-panel hidden">
+      <div class="two-col-layout" style="margin-top:0;">
+        <form id="kycSubmitForm">
+  <h2 style="margin-bottom:0.4rem;">📋 Artisan KYC &amp; Document Proof Submission</h2>
+  <p style="font-size:0.86rem; color:var(--muted); margin-bottom:0.9rem;">
+    Upload clear image proofs of your Pehchan ID, GI Certificate, and Workshop for direct Admin verification.
+  </p>
+  <div class="form-group" style="margin-bottom:0.75rem;"><label>Artisan Name</label><input id="kycArtisan" class="form-control" required /></div>
+  <div class="form-group" style="margin-bottom:0.75rem;"><label>Store / Guild Name</label><input id="kycStore" class="form-control" required /></div>
+  <div class="form-group" style="margin-bottom:0.75rem;"><label>Pehchan ID</label><input id="kycPehchan" class="form-control" placeholder="PEH-GJ-2026-7720" required /></div>
+  <div class="form-group" style="margin-bottom:0.75rem;"><label>GSTIN</label><input id="kycGstin" class="form-control" placeholder="24AABCI5511R1Z2" required /></div>
+  <div class="form-group" style="margin-bottom:0.75rem;"><label>GI Authorization Code</label><input id="kycGi" class="form-control" placeholder="GI-IN-GJ-052" required /></div>
+  <div class="form-group" style="margin-bottom:0.75rem;"><label>Workshop Full Address</label><textarea id="kycAddress" class="form-control" rows="2" required></textarea></div>
+  <div class="form-group" style="margin-bottom:0.95rem;">
+    <label>Upload Verification Image Proofs (Pehchan Card, GI Cert, Workshop — up to 5 images) *</label>
+    <input id="kycProofFiles" type="file" class="form-control" accept="image/*" multiple required />
+    <div id="kycProofPreview" style="display:flex; gap:0.5rem; flex-wrap:wrap; margin-top:0.6rem;"></div>
+  </div>
+  <button type="submit" class="btn btn-primary">Submit KYC &amp; Image Proofs</button>
+</form>
+
+        <div id="licenseCertPanel" class="card-panel"></div>
+      </div>
+    </section>
+
+    <!-- 6. Seller Support -->
+    <section id="sSupportTab" class="tab-panel hidden">
+      <div class="two-col-layout" style="margin-top:0;">
+        <div class="card-panel">
+          <h2 style="margin-bottom:0.8rem;">Past Conversations</h2>
+          <div id="sellerTicketsList"></div>
+        </div>
+        <form id="sellerTicketForm" class="card-panel">
+          <h2 style="margin-bottom:0.8rem;">Start a Conversation</h2>
+          <div class="form-group" style="margin-bottom:0.8rem;">
+            <label>Category</label>
+            <select id="stCategory" class="form-control">
+              <option value="payout_inquiry">Payout / TDS</option>
+              <option value="logistics_dispute">Courier / Logistics Issue</option>
+              <option value="kyc_help">KYC Help</option>
+            </select>
+          </div>
+          <div class="form-group" style="margin-bottom:0.8rem;"><label>Subject</label><input id="stSubject" class="form-control" required /></div>
+          <div class="form-group" style="margin-bottom:1rem;"><label>Details</label><textarea id="stMessage" class="form-control" rows="3" required></textarea></div>
+          <button type="submit" class="btn btn-secondary">Submit Ticket</button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <!-- Return Reject Reason Modal -->
+  <div id="returnRejectModal" class="modal-backdrop hidden">
+    <div class="modal-card modal-sm">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.9rem;">
+        <h2>↩️ Reject Return</h2>
+        <button type="button" id="closeRejectModal" class="btn btn-outline btn-sm">✕</button>
+      </div>
+      <div id="rejectProductPreview" class="img-preview" style="margin-bottom:0.9rem;"></div>
+      <form id="rejectReturnForm">
+        <div class="form-group" style="margin-bottom:1rem;">
+          <label for="rejectReason">Reason for rejection</label>
+          <textarea id="rejectReason" class="form-control" rows="3" placeholder="Explain why this return cannot be accepted..." required></textarea>
+        </div>
+        <button type="submit" class="btn btn-danger" style="width:100%;">Reject Return</button>
+      </form>
+    </div>
+  </div>
+
+  <footer>
+    <div class="container">
+      <div class="footer-bar">
+        <div class="footer-legal">
+          <span>© 2026 HeritageKart • Artisan Seller Portal</span>
+          <span class="footer-sep">•</span>
+          <a href="terms.html">Terms</a>
+        </div>
+        <button type="button" class="back-to-top" id="backToTopBtn">↑ Back to Top</button>
+      </div>
+    </div>
+  </footer>
+  <div id="toast" class="toast-box"></div>
+  <script src="js/api.js"></script>
+  <script src="js/seller.js"></script>
+</body>
+</html>

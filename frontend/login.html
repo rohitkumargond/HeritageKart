@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign In &amp; Register — HeritageKart</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="top-strip">🔐 Unified HeritageKart Portal • Role-Based Sign In &amp; Customer / Artisan Registration</div>
+
+  <header class="navbar">
+    <div class="container nav-container">
+      <a href="index.html" class="logo">
+        <img src="/images/hk.png" alt="HeritageKart Logo" class="logo-img" />
+        <div class="logo-text">Heritage<span>Kart</span></div>
+      </a>
+      <button id="navToggle" class="nav-toggle" type="button" aria-label="Toggle Menu">☰</button>
+      <ul id="navLinks" class="nav-links"></ul>
+      <div class="nav-actions">
+        <a href="products.html" class="btn btn-outline btn-sm">Browse Catalog</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="auth-wrapper">
+      <div class="auth-tabs">
+        <button id="showLoginTab" class="auth-tab active" type="button">Sign In (All Roles)</button>
+        <button id="showRegisterTab" class="auth-tab" type="button">New Registration</button>
+      </div>
+
+      <div id="authAlert"></div>
+
+      <!-- Unified Login Form -->
+      <form id="loginForm" autocomplete="off" novalidate>
+        <h2 style="margin-bottom:0.35rem;">Sign In to HeritageKart</h2>
+        <p style="color:var(--muted); margin-bottom:1.1rem; font-size:0.9rem;">
+          Enter your email and password. Your authorized portal loads automatically based on your role.
+        </p>
+
+        <div class="form-group" style="margin-bottom:0.9rem;">
+          <label for="loginEmail">Email Address</label>
+          <input id="loginEmail" type="email" class="form-control" autocomplete="off" placeholder="Enter your registered email" required />
+        </div>
+
+        <div class="form-group" style="margin-bottom:1.1rem;">
+          <label for="loginPassword">Password</label>
+          <input id="loginPassword" type="password" class="form-control" autocomplete="new-password" placeholder="Enter your password" required />
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width:100%;">Sign In</button>
+      </form>
+
+      <!-- Registration Form (Buyer or Seller Artisan) -->
+      <form id="registerForm" class="hidden" autocomplete="off" novalidate>
+        <h2 style="margin-bottom:0.35rem;">Create Account</h2>
+        <p style="color:var(--muted); margin-bottom:1.1rem; font-size:0.9rem;">
+          Register as a Buyer to shop heritage crafts, or as an Artisan Seller to apply for KYC licensing.
+        </p>
+
+        <div class="form-group" style="margin-bottom:0.85rem;">
+          <label for="regAccountType">Account Type</label>
+          <select id="regAccountType" class="form-control">
+            <option value="buyer">Buyer (Customer)</option>
+            <option value="seller">Artisan / Seller Guild</option>
+          </select>
+        </div>
+
+        <div class="form-group" style="margin-bottom:0.85rem;">
+          <label for="regName">Full Name</label>
+          <input id="regName" type="text" class="form-control" placeholder="e.g., Priya Verma" required />
+        </div>
+
+        <div class="form-group" style="margin-bottom:0.85rem;">
+          <label for="regEmail">Email Address</label>
+          <input id="regEmail" type="email" class="form-control" autocomplete="off" placeholder="priya@example.com" required />
+        </div>
+
+        <div class="form-group" style="margin-bottom:0.85rem;">
+          <label for="regPassword">Password (min 6 characters)</label>
+          <input id="regPassword" type="password" class="form-control" autocomplete="new-password" placeholder="Create password" required />
+        </div>
+
+        <div class="form-group" style="margin-bottom:0.85rem;">
+          <label for="regPhone">Phone Number (10 digits)</label>
+          <input id="regPhone" type="tel" class="form-control" placeholder="9876543210" required />
+        </div>
+
+        <!-- Seller-only fields -->
+        <div id="sellerRegFields" class="hidden" style="background:var(--cream); padding:0.9rem; border-radius:10px; border:1px solid var(--border); margin-bottom:0.85rem;">
+          <div class="form-group" style="margin-bottom:0.75rem;">
+            <label for="regStoreName">Guild / Store Name</label>
+            <input id="regStoreName" type="text" class="form-control" placeholder="e.g., Bastar Tribal Craft Guild" />
+          </div>
+          <div class="form-group" style="margin-bottom:0.75rem;">
+            <label for="regDiscipline">Craft Discipline</label>
+            <input id="regDiscipline" type="text" class="form-control" placeholder="e.g., Dhokra Brass Casting" />
+          </div>
+          <div class="form-group">
+            <label for="regState">Registered State of Origin (Geographic Lock)</label>
+            <select id="regState" class="form-control">
+              <option value="">Select State</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group" style="margin-bottom:1.1rem;">
+          <label for="regAddress">Address</label>
+          <textarea id="regAddress" class="form-control" rows="2" placeholder="House/Workshop no, street, city, state, PIN" required></textarea>
+        </div>
+
+        <button type="submit" class="btn btn-secondary" style="width:100%;">Create Account</button>
+      </form>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container">
+      <div class="footer-bottom">© 2026 HeritageKart • India’s Heritage, Delivered to Your Doorstep</div>
+    </div>
+  </footer>
+
+  <div id="toast" class="toast-box"></div>
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+</body>
+</html>

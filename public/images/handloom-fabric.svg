@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 480">
+  <rect width="600" height="480" fill="#FDF8F0"/>
+  <!-- Handloom Fabric Panel -->
+  <rect x="105" y="75" width="390" height="310" rx="12" fill="#1B4332" stroke="#6B1D2F" stroke-width="5"/>
+  <!-- Ikat Geometric Bands -->
+  <rect x="105" y="135" width="390" height="55" fill="#E07A22"/>
+  <rect x="105" y="255" width="390" height="55" fill="#6B1D2F"/>
+  <!-- Ikat Diamonds -->
+  <g fill="#FDF8F0">
+    <polygon points="170,145 190,162 170,180 150,162"/>
+    <polygon points="255,145 275,162 255,180 235,162"/>
+    <polygon points="340,145 360,162 340,180 320,162"/>
+    <polygon points="425,145 445,162 425,180 405,162"/>
+  </g>
+  <g fill="#D4AF37">
+    <polygon points="170,265 190,282 170,300 150,282"/>
+    <polygon points="255,265 275,282 255,300 235,282"/>
+    <polygon points="340,265 360,282 340,300 320,282"/>
+    <polygon points="425,265 445,282 425,300 405,282"/>
+  </g>
+  <text x="300" y="435" text-anchor="middle" font-family="Georgia, serif" font-size="16" font-weight="bold" fill="#1B4332">POCHAMPALLY &amp; AJRAKH HANDLOOM</text>
+</svg>

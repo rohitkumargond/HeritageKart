@@ -1,0 +1,107 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Explore Indian States — HeritageKart</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <header class="navbar">
+    <div class="container nav-container">
+      <a href="index.html" class="logo">
+        <img src="/images/hk.png" alt="HeritageKart Logo" class="logo-img" />
+        <div class="logo-text">Heritage<span>Kart</span></div>
+      </a>
+
+      <button id="navToggle" class="nav-toggle"
+        type="button" aria-label="Toggle Menu">☰</button>
+
+      <ul id="navLinks" class="nav-links"></ul>
+
+      <div class="nav-actions">
+        <a href="cart.html" class="cart-pill">
+          🛒 Cart <span id="cartCountBadge" class="cart-badge">0</span>
+        </a>
+        <span id="navAuthArea">
+          <a href="login.html" class="btn btn-secondary btn-sm">
+            Login / Register
+          </a>
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <section class="page-banner">
+    <div class="container">
+      <h1>Explore Indian States</h1>
+      <p>
+        Discover authentic regional crafts, GI-tagged treasures
+        and folk art from across India.
+      </p>
+    </div>
+  </section>
+
+  <main class="container states-directory-main">
+    <div class="states-directory-heading">
+      <h2>India's Craft Heritage, State by State</h2>
+      <p>Select a state to explore its traditional handicrafts and artisan products.</p>
+    </div>
+
+    <div id="statesGrid" class="states-grid">
+      <p>Loading regional craft states...</p>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <h3>🪔 HeritageKart</h3>
+          <p>
+            India’s Heritage, Delivered to Your Doorstep.
+            Empowering verified regional artisans across India.
+          </p>
+        </div>
+
+        <div>
+          <h4>Shop</h4>
+          <ul>
+            <li><a href="index.html">Home</a></li>
+            <li><a href="products.html">All Handicrafts</a></li>
+            <li><a href="wishlist.html">Saved Wishlist</a></li>
+            <li><a href="cart.html">Cart</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4>Contact Us</h4>
+          <p class="contact-line">📍 Craft Bhavan, Connaught Place, New Delhi - 110001</p>
+          <p class="contact-line">✉️ support@heritagekart.in</p>
+        </div>
+      </div>
+
+      <div class="footer-bar">
+        <div class="footer-legal">
+          <span>© 2026 HeritageKart • Authentic Indian Handicrafts Marketplace</span>
+          <span class="footer-sep">•</span>
+          <a href="terms.html">Privacy</a>
+          <span class="footer-sep">•</span>
+          <a href="terms.html">Terms</a>
+        </div>
+        <button type="button" class="back-to-top" id="backToTopBtn">
+          ↑ Back to Top
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <div id="toast" class="toast-box"></div>
+
+  <script src="js/api.js"></script>
+  <script src="js/home.js"></script>
+
+</body>
+</html>

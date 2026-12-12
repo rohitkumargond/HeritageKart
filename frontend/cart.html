@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shopping Cart — HeritageKart</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="top-strip">🛒 Free Insured Delivery on Orders ₹1,999+ • ₹150 Flat Delivery Below ₹1,999</div>
+
+  <header class="navbar">
+    <div class="container nav-container">
+      <a href="index.html" class="logo">
+        <img src="/images/hk.png" alt="HeritageKart Logo" class="logo-img" />
+        <div class="logo-text">Heritage<span>Kart</span></div>
+      </a>
+      <button id="navToggle" class="nav-toggle" type="button" aria-label="Toggle Menu">☰</button>
+      <ul id="navLinks" class="nav-links"></ul>
+      <div class="nav-actions">
+        <a href="cart.html" class="cart-pill">🛒 Cart <span id="cartCountBadge" class="cart-badge">0</span></a>
+        <span id="navAuthArea"></span>
+      </div>
+    </div>
+  </header>
+
+  <section class="page-banner">
+    <div class="container">
+      <h1>Your Heritage Cart</h1>
+      <p>Apply promotional coupons or gift cards before proceeding to secure checkout.</p>
+    </div>
+  </section>
+
+  <main class="container">
+    <div id="cartAlert"></div>
+
+    <div class="two-col-layout">
+      <div class="card-panel">
+        <h2 style="margin-bottom:1rem;">Selected Handicrafts</h2>
+        <div id="cartItemsContainer">
+          <p>Loading your cart...</p>
+        </div>
+      </div>
+
+      <aside class="card-panel">
+        <h2 style="margin-bottom:1rem;">Price &amp; Voucher Summary</h2>
+
+        <!-- Coupon Code Box -->
+        <div style="margin-bottom:1rem; background:var(--cream); padding:0.85rem; border-radius:10px; border:1px solid var(--border);">
+          <label style="font-size:0.82rem; font-weight:700; color:var(--maroon);">🎟️ Apply Promo Coupon (e.g. UTSAV15)</label>
+          <div style="display:flex; gap:0.45rem; margin-top:0.4rem;">
+            <input id="couponInput" type="text" class="form-control" placeholder="Enter coupon code" />
+            <button id="applyCouponBtn" type="button" class="btn btn-secondary btn-sm">Apply</button>
+          </div>
+          <div id="couponFeedback" style="font-size:0.82rem; margin-top:0.35rem;"></div>
+        </div>
+
+        <div class="summary-row">
+          <span>Subtotal (<span id="summaryItemCount">0</span> items)</span>
+          <strong id="summarySubtotal">₹0</strong>
+        </div>
+        <div class="summary-row hidden" id="summaryDiscountRow">
+          <span style="color:var(--dark-green);">Coupon Discount</span>
+          <strong id="summaryDiscount" style="color:var(--dark-green);">-₹0</strong>
+        </div>
+        <div class="summary-row">
+          <span>Insured Artisan Shipping</span>
+          <strong id="summaryShipping">₹0</strong>
+        </div>
+        <p style="font-size:0.8rem; color:var(--dark-green); margin-bottom:0.7rem;">
+          🌿 Free insured shipping on subtotals ₹1,999+ (₹150 below ₹1,999)
+        </p>
+        <div class="summary-row summary-total">
+          <span>Total Payable</span>
+          <span id="summaryTotal">₹0</span>
+        </div>
+
+        <button id="proceedCheckoutBtn" class="btn btn-primary" style="width:100%; margin-top:0.9rem;">
+          Proceed to Checkout →
+        </button>
+        <a href="products.html" class="btn btn-outline" style="width:100%; margin-top:0.65rem;">
+          Continue Shopping
+        </a>
+      </aside>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container">
+      <div class="footer-bottom">© 2026 HeritageKart • India’s Heritage, Delivered to Your Doorstep</div>
+    </div>
+  </footer>
+
+  <div id="toast" class="toast-box"></div>
+  <script src="js/api.js"></script>
+  <script src="js/cart.js"></script>
+</body>
+</html>

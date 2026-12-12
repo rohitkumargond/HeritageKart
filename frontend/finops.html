@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FinOps — HeritageKart</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="top-strip">🛡️ FinOps • Fraud, AML, Payouts &amp; Refunds</div>
+
+  <header class="navbar">
+    <div class="container nav-container">
+      <a href="finops.html" class="logo">
+        <img src="/images/hk.png" alt="HeritageKart Logo" class="logo-img" />
+        <div class="logo-text">Heritage<span>Kart</span></div>
+      </a>
+      <button id="navToggle" class="nav-toggle" type="button" aria-label="Toggle Menu">☰</button>
+      <ul id="navLinks" class="nav-links"></ul>
+      <div class="nav-actions"><span id="navAuthArea"></span></div>
+    </div>
+  </header>
+
+  <section class="page-banner">
+    <div class="container">
+      <h1>FinOps Console</h1>
+      <p>Review risky orders, verify PAN documents, approve payouts and handle refunds.</p>
+    </div>
+  </section>
+
+  <main class="container" style="margin-bottom:3rem;">
+    <div id="finopsAlert"></div>
+
+    <div class="portal-tabs">
+      <button type="button" class="portal-tab active" data-tab="finFraudTab">Fraud</button>
+      <button type="button" class="portal-tab" data-tab="finAmlTab">AML</button>
+      <button type="button" class="portal-tab" data-tab="finPayoutTab">Payouts</button>
+      <button type="button" class="portal-tab" data-tab="finReturnsTab">Returns</button>
+      <button type="button" class="portal-tab" data-tab="finTelTab">Logs</button>
+    </div>
+
+    <section id="finFraudTab" class="tab-panel"><div id="fraudAlertsList"></div></section>
+    <section id="finAmlTab" class="tab-panel hidden"><div id="amlOrdersList"></div></section>
+    <section id="finPayoutTab" class="tab-panel hidden"><div id="finWithdrawalsList"></div></section>
+    <section id="finReturnsTab" class="tab-panel hidden"><div id="finReturnsList"></div></section>
+    <section id="finTelTab" class="tab-panel hidden">
+      <div class="card-panel">
+        <h2 style="margin-bottom:0.8rem;">Security &amp; Compliance Logs</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Timestamp</th><th>Actor</th><th>Action</th><th>Entity</th><th>Details</th></tr></thead>
+            <tbody id="finTelemetryBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- PAN Verification Modal (replaces window.prompt) -->
+  <div id="panModal" class="modal-backdrop hidden">
+    <div class="modal-card modal-sm">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.8rem;">
+        <h2>🪪 Verify PAN</h2>
+        <button type="button" id="closePanModal" class="btn btn-outline btn-sm">✕</button>
+      </div>
+      <div id="panSubject" style="background:var(--cream); border:1px solid var(--border); border-radius:10px; padding:0.75rem; margin-bottom:0.9rem; font-size:0.88rem;"></div>
+      <form id="panForm">
+        <div class="form-group" style="margin-bottom:0.7rem;">
+          <label for="panNumber">PAN Number</label>
+          <input id="panNumber" type="text" class="form-control" placeholder="ABCDE1234F" pattern="[A-Za-z]{5}[0-9]{4}[A-Za-z]{1}" maxlength="10" style="text-transform:uppercase;" required />
+        </div>
+        <div class="form-group" style="margin-bottom:0.7rem;">
+          <label for="panName">Name on PAN</label>
+          <input id="panName" type="text" class="form-control" placeholder="As printed on the card" required />
+        </div>
+        <div class="form-group" style="margin-bottom:1rem;">
+          <label for="panNote">Reviewer Note</label>
+          <textarea id="panNote" class="form-control" rows="2" placeholder="What did you check?"></textarea>
+        </div>
+        <div style="display:flex; gap:0.6rem;">
+          <button type="button" id="panRejectBtn" class="btn btn-danger" style="flex:1;">Reject</button>
+          <button type="submit" class="btn btn-green" style="flex:1;">Approve</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <footer>
+    <div class="container">
+      <div class="footer-bar">
+        <div class="footer-legal">
+          <span>© 2026 HeritageKart • FinOps Console</span>
+          <span class="footer-sep">•</span>
+          <a href="terms.html">Terms</a>
+        </div>
+        <button type="button" class="back-to-top" id="backToTopBtn">↑ Back to Top</button>
+      </div>
+    </div>
+  </footer>
+
+  <div id="toast" class="toast-box"></div>
+  <script src="js/api.js"></script>
+  <script src="js/finops.js"></script>
+</body>
+</html>

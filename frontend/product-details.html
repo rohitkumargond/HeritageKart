@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Product Details — HeritageKart</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-container">
+      <a href="index.html" class="logo">
+        <img src="/images/hk.png" alt="HeritageKart Logo" class="logo-img" />
+        <div class="logo-text">Heritage<span>Kart</span></div>
+      </a>
+      <button id="navToggle" class="nav-toggle" type="button" aria-label="Toggle Menu">☰</button>
+      <ul id="navLinks" class="nav-links"></ul>
+      <div class="nav-actions">
+        <a href="cart.html" class="cart-pill">🛒 Cart <span id="cartCountBadge" class="cart-badge">0</span></a>
+        <span id="navAuthArea"></span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container" style="padding-top:1.8rem;">
+    <p style="margin-bottom:1.1rem;">
+      <a href="products.html" style="color:var(--maroon); font-weight:700;">← Back to All Handicrafts</a>
+    </p>
+
+    <div id="productDetailContainer">
+      <p>Loading product details...</p>
+    </div>
+
+    <!-- Know the Heritage & Authenticity Proof Section -->
+    <section id="heritageStorySection" class="heritage-box hidden">
+      <h2>📜 Know the Heritage</h2>
+      <p id="heritageStoryText"></p>
+      <div class="artisan-card">
+        <strong>👨‍🎨 Seller &amp; Master Artisan:</strong>
+        <span id="artisanNameText"></span>
+        <p id="authenticityProofText" style="margin-top:0.4rem; font-size:0.9rem; color:#DCE9E2;"></p>
+      </div>
+    </section>
+
+    <!-- Customer Reviews Section -->
+    <section id="reviewsSection" class="reviews-layout hidden">
+      <div>
+        <h2 style="margin-bottom:1rem;">⭐ Customer Reviews</h2>
+        <div id="reviewsList"></div>
+      </div>
+
+      <div class="card-panel">
+        <h3 style="margin-bottom:0.75rem;">Write a Review (Buyers Only)</h3>
+        <div id="reviewAlert"></div>
+        <form id="reviewForm">
+          <div class="form-group" style="margin-bottom:0.9rem;">
+            <label for="reviewRating">Rating (1 to 5 Stars)</label>
+            <select id="reviewRating" class="form-control" required>
+              <option value="5">★★★★★ (5 - Masterpiece)</option>
+              <option value="4">★★★★☆ (4 - Very Good)</option>
+              <option value="3">★★★☆☆ (3 - Good)</option>
+              <option value="2">★★☆☆☆ (2 - Fair)</option>
+              <option value="1">★☆☆☆☆ (1 - Needs Improvement)</option>
+            </select>
+          </div>
+          <div class="form-group" style="margin-bottom:1rem;">
+            <label for="reviewComment">Your Experience</label>
+            <textarea id="reviewComment" class="form-control" rows="4" placeholder="Share craftsmanship quality, colors, packaging..." required></textarea>
+          </div>
+          <button type="submit" class="btn btn-secondary" style="width:100%;">Publish Review</button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <div class="footer-bar">
+        <div class="footer-legal">
+          <span>© 2026 HeritageKart • India’s Heritage, Delivered to Your Doorstep</span>
+          <span class="footer-sep">•</span>
+          <a href="terms.html">Privacy</a>
+          <span class="footer-sep">•</span>
+          <a href="terms.html">Terms</a>
+          <span class="footer-sep">•</span>
+          <a href="#">Returns</a>
+        </div>
+        <button type="button" class="back-to-top" id="backToTopBtn">↑ Back to Top</button>
+      </div>
+    </div>
+  </footer>
+
+  <div id="toast" class="toast-box"></div>
+  <script src="js/api.js"></script>
+  <script src="js/product-details.js"></script>
+</body>
+</html>

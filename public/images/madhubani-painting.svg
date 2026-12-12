@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 480">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FDF5E6"/>
+      <stop offset="100%" stop-color="#F5E1BF"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="480" fill="url(#bg)"/>
+  <!-- Traditional Madhubani Double Border -->
+  <rect x="20" y="20" width="560" height="440" fill="none" stroke="#6B1D2F" stroke-width="6"/>
+  <rect x="32" y="32" width="536" height="416" fill="none" stroke="#D96B27" stroke-width="3" stroke-dasharray="10 6"/>
+  <!-- Corner Lotuses -->
+  <circle cx="52" cy="52" r="14" fill="#D4AF37" stroke="#6B1D2F" stroke-width="2"/>
+  <circle cx="548" cy="52" r="14" fill="#D4AF37" stroke="#6B1D2F" stroke-width="2"/>
+  <circle cx="52" cy="428" r="14" fill="#D4AF37" stroke="#6B1D2F" stroke-width="2"/>
+  <circle cx="548" cy="428" r="14" fill="#D4AF37" stroke="#6B1D2F" stroke-width="2"/>
+  <!-- Tree of Life Trunk & Roots -->
+  <path d="M270 400 Q290 320 285 230 Q295 160 300 120 Q305 160 315 230 Q310 320 330 400 Z" fill="#6B1D2F"/>
+  <path d="M295 250 Q210 210 175 165" stroke="#1B4332" stroke-width="8" fill="none" stroke-linecap="round"/>
+  <path d="M305 250 Q390 210 425 165" stroke="#1B4332" stroke-width="8" fill="none" stroke-linecap="round"/>
+  <path d="M295 200 Q235 145 220 100" stroke="#1B4332" stroke-width="6" fill="none" stroke-linecap="round"/>
+  <path d="M305 200 Q365 145 380 100" stroke="#1B4332" stroke-width="6" fill="none" stroke-linecap="round"/>
+  <!-- Canopy Sun & Leaves -->
+  <circle cx="300" cy="110" r="42" fill="#D4AF37" stroke="#6B1D2F" stroke-width="3"/>
+  <circle cx="175" cy="165" r="34" fill="#E07A22" stroke="#6B1D2F" stroke-width="3"/>
+  <circle cx="425" cy="165" r="34" fill="#E07A22" stroke="#6B1D2F" stroke-width="3"/>
+  <circle cx="220" cy="105" r="28" fill="#1B4332" stroke="#D4AF37" stroke-width="3"/>
+  <circle cx="380" cy="105" r="28" fill="#1B4332" stroke="#D4AF37" stroke-width="3"/>
+  <!-- Kachni Petals -->
+  <circle cx="300" cy="110" r="20" fill="#6B1D2F"/>
+  <circle cx="175" cy="165" r="14" fill="#FDF8F0"/>
+  <circle cx="425" cy="165" r="14" fill="#FDF8F0"/>
+  <!-- Peacocks at Base -->
+  <ellipse cx="195" cy="360" rx="45" ry="24" fill="#1B4332" stroke="#D4AF37" stroke-width="3"/>
+  <circle cx="235" cy="340" r="12" fill="#1B4332"/>
+  <ellipse cx="405" cy="360" rx="45" ry="24" fill="#1B4332" stroke="#D4AF37" stroke-width="3"/>
+  <circle cx="365" cy="340" r="12" fill="#1B4332"/>
+  <text x="300" y="432" text-anchor="middle" font-family="Georgia, serif" font-size="16" font-weight="bold" fill="#6B1D2F">MITHILA MADHUBANI • BIHAR</text>
+</svg>

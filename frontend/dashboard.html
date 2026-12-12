@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Dashboard — HeritageKart</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="top-strip">👤 My Dashboard • Orders, Payments, Returns, Support &amp; Profile</div>
+
+  <header class="navbar">
+    <div class="container nav-container">
+      <a href="index.html" class="logo">
+        <img src="/images/hk.png" alt="HeritageKart Logo" class="logo-img" />
+        <div class="logo-text">Heritage<span>Kart</span></div>
+      </a>
+      <button id="navToggle" class="nav-toggle" type="button" aria-label="Toggle Menu">☰</button>
+      <ul id="navLinks" class="nav-links"></ul>
+      <div class="nav-actions">
+        <a href="cart.html" class="cart-pill">🛒 Cart <span id="cartCountBadge" class="cart-badge">0</span></a>
+        <span id="navAuthArea"></span>
+      </div>
+    </div>
+  </header>
+
+  <section class="page-banner">
+    <div class="container">
+      <h1>My Dashboard</h1>
+      <p>Track your orders, download invoices, request returns and talk to Support.</p>
+    </div>
+  </section>
+
+  <main class="container" style="margin-bottom:3rem;">
+    <div id="dashboardAlert"></div>
+
+    <!-- Portal Tabs -->
+    <div class="portal-tabs">
+      <button type="button" class="portal-tab active" data-tab="ordersTab">Orders</button>
+      <button type="button" class="portal-tab" data-tab="ledgerTab">Ledger</button>
+      <button type="button" class="portal-tab" data-tab="supportTab">Support</button>
+      <button type="button" class="portal-tab" data-tab="profileTab">Profile</button>
+    </div>
+
+    <!-- Tab 1: Orders -->
+    <section id="ordersTab" class="tab-panel">
+      <div id="ordersListContainer"><p>Loading your orders...</p></div>
+    </section>
+
+    <!-- Tab 2: Ledger -->
+    <section id="ledgerTab" class="tab-panel hidden">
+      <div class="card-panel">
+        <h2 style="margin-bottom:1rem;">💳 Payment Ledger</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Order Code</th>
+                <th>Payment ID</th>
+                <th>Method</th>
+                <th>Subtotal</th>
+                <th>Savings</th>
+                <th>Total Paid</th>
+                <th>Status</th>
+                <th>Date</th>
+              </tr>
+            </thead>
+            <tbody id="ledgerTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 3: Support -->
+    <section id="supportTab" class="tab-panel hidden">
+      <div class="two-col-layout" style="margin-top:0;">
+        <div class="card-panel">
+          <h2 style="margin-bottom:0.9rem;">💬 Past Conversations</h2>
+          <div id="buyerTicketsList"></div>
+        </div>
+        <div class="card-panel">
+          <h2 style="margin-bottom:0.9rem;">➕ Start a New Conversation</h2>
+          <form id="buyerNewTicketForm">
+            <div class="form-group" style="margin-bottom:0.8rem;">
+              <label for="ticketCategory">Category</label>
+              <select id="ticketCategory" class="form-control">
+                <option value="order_dispute">Order Dispute</option>
+                <option value="delivery_inquiry">Delivery / Courier Delay</option>
+                <option value="refund_request">Refund Request</option>
+                <option value="general_helpdesk">General Helpdesk</option>
+              </select>
+            </div>
+            <div class="form-group" style="margin-bottom:0.8rem;">
+              <label for="ticketOrderId">Linked Order (Optional)</label>
+              <select id="ticketOrderId" class="form-control">
+                <option value="">General (No specific order)</option>
+              </select>
+            </div>
+            <div class="form-group" style="margin-bottom:0.8rem;">
+              <label for="ticketSubject">Subject</label>
+              <input id="ticketSubject" type="text" class="form-control" required />
+            </div>
+            <div class="form-group" style="margin-bottom:1rem;">
+              <label for="ticketMessage">Describe Issue</label>
+              <textarea id="ticketMessage" class="form-control" rows="3" required></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width:100%;">Submit Ticket</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 4: Profile -->
+    <section id="profileTab" class="tab-panel hidden">
+      <div class="two-col-layout" style="margin-top:0;">
+        <form id="profileForm" class="card-panel">
+          <h2 style="margin-bottom:0.4rem;">Profile</h2>
+          <p id="identityLockNote" style="font-size:0.85rem; color:var(--muted); margin-bottom:1rem;"></p>
+
+          <div class="form-group" style="margin-bottom:0.85rem;">
+            <label for="profName">Full Name</label>
+            <input id="profName" type="text" class="form-control" required />
+          </div>
+          <div class="form-group" style="margin-bottom:0.85rem;">
+            <label for="profAge">Age</label>
+            <input id="profAge" type="number" min="13" max="120" class="form-control" placeholder="Enter your age" />
+          </div>
+          <div class="form-group" style="margin-bottom:0.85rem;">
+            <label for="profEmail">Email Address</label>
+            <input id="profEmail" type="email" class="form-control" disabled />
+          </div>
+          <div class="form-group" style="margin-bottom:0.85rem;">
+            <label>Choose Your Avatar</label>
+            <div id="avatarPicker" style="display:flex; gap:0.5rem; flex-wrap:wrap;"></div>
+            <input id="profAvatar" type="hidden" value="lotus" />
+          </div>
+          <div class="form-group" style="margin-bottom:0.85rem;">
+            <label for="profAddress">Default Shipping Address</label>
+            <textarea id="profAddress" class="form-control" rows="2" required></textarea>
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.8rem; margin-bottom:1rem;">
+            <div class="form-group">
+              <label for="profTheme">Theme</label>
+              <select id="profTheme" class="form-control">
+                <option value="warm">Warm (Default)</option>
+                <option value="contrast">High Contrast</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="profLang">Language</label>
+              <select id="profLang" class="form-control">
+                <option value="en">English</option>
+                <option value="hi">Hindi / Regional Labels</option>
+              </select>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-secondary">Save Profile</button>
+        </form>
+
+        <!-- Phone Update -->
+        <div class="card-panel">
+          <h2 style="margin-bottom:0.4rem;">📱 Update Phone Number</h2>
+          <p style="font-size:0.86rem; color:var(--muted); margin-bottom:1rem;">
+            Current Verified Number: <strong id="currentPhoneText"></strong>
+          </p>
+          <div class="form-group" style="margin-bottom:0.8rem;">
+            <label for="newPhoneInput">New 10-Digit Mobile Number</label>
+            <input id="newPhoneInput" type="tel" maxlength="10" class="form-control" placeholder="9876543210" />
+          </div>
+          <button id="sendOtpBtn" type="button" class="btn btn-outline btn-sm" style="margin-bottom:1rem;">
+            Send 4-Digit OTP Challenge
+          </button>
+          <div id="otpChallengeBox" class="hidden" style="background:var(--cream); padding:0.9rem; border-radius:10px; border:1px solid var(--border);">
+            <div id="otpInfoMsg" class="alert alert-info" style="font-size:0.84rem;"></div>
+            <div class="form-group" style="margin-bottom:0.8rem;">
+              <label for="otpCodeInput">Enter 4-Digit OTP</label>
+              <input id="otpCodeInput" type="text" maxlength="4" class="form-control" placeholder="e.g. 4821" />
+            </div>
+            <button id="verifyOtpBtn" type="button" class="btn btn-green btn-sm">Verify &amp; Commit Phone</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Printable Retail Tax Invoice & GI Authenticity Certificate Modal -->
+  <div id="invoiceModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
+        <h2>📜 Tax Invoice &amp; GI Authenticity Certificate</h2>
+        <button type="button" id="closeInvoiceModal" class="btn btn-outline btn-sm">✕</button>
+      </div>
+      <div id="invoiceModalBody"></div>
+      <div style="margin-top:1.2rem; display:flex; gap:0.75rem;">
+        <button type="button" onclick="window.print()" class="btn btn-primary btn-sm">🖨️ Print / Save PDF</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Return Request Modal -->
+  <div id="returnModal" class="modal-backdrop hidden">
+    <div class="modal-card modal-sm">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
+        <h2>↩️ Request a Return</h2>
+        <button type="button" id="closeReturnModal" class="btn btn-outline btn-sm">✕</button>
+      </div>
+      <p id="returnProductLine" style="font-size:0.9rem; color:var(--muted); margin-bottom:1rem;"></p>
+      <form id="returnForm">
+        <div class="form-group" style="margin-bottom:0.8rem;">
+          <label for="returnReason">Reason</label>
+          <select id="returnReason" class="form-control" required>
+            <option value="Damaged in transit">Damaged in transit</option>
+            <option value="Wrong item received">Wrong item received</option>
+            <option value="Not as described">Not as described</option>
+            <option value="Quality issue">Quality issue</option>
+            <option value="Changed my mind">Changed my mind</option>
+          </select>
+        </div>
+        <div class="form-group" style="margin-bottom:1rem;">
+          <label for="returnNotes">Details</label>
+          <textarea id="returnNotes" class="form-control" rows="3" placeholder="Tell us what happened..."></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">Submit Return Request</button>
+      </form>
+    </div>
+  </div>
+
+  <footer>
+    <div class="container">
+      <div class="footer-bar">
+        <div class="footer-legal">
+          <span>© 2026 HeritageKart • India’s Heritage, Delivered to Your Doorstep</span>
+          <span class="footer-sep">•</span>
+          <a href="terms.html">Privacy</a>
+          <span class="footer-sep">•</span>
+          <a href="terms.html">Terms</a>
+        </div>
+        <button type="button" class="back-to-top" id="backToTopBtn">↑ Back to Top</button>
+      </div>
+    </div>
+  </footer>
+
+  <div id="toast" class="toast-box"></div>
+  <script src="js/api.js"></script>
+  <script src="js/dashboard.js"></script>
+</body>
+</html>
