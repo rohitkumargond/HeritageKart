@@ -356,11 +356,11 @@ function setupAdminForms() {
 }
 
 function setupResetProject() {
-  const btn = document.getElementById('Btn');
+  const btn = document.getElementById('resetProjectBtn');
   const result = document.getElementById('resetResult');
   if (!btn) return;
   btn.addEventListener('click', async () => {
-    if (!confirm('WARNING: This will DELETE all data and restore the demo seed state. Continue?')) return;
+    if (!confirm('WARNING: This permanently deletes all products, orders, payments and tickets. Users are kept. Continue?')) return;
     btn.disabled = true;
     btn.textContent = 'Resetting…';
     try {
@@ -373,7 +373,7 @@ function setupResetProject() {
       showToast('❌ Reset failed: ' + err.message);
     } finally {
       btn.disabled = false;
-      btn.textContent = 'Reset Database to Seed State';
+      btn.textContent = 'Clear Products & Transactions';
     }
   });
 }

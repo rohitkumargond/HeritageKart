@@ -1,5 +1,4 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 480">
-  <rect width="600" height="480" fill="#FDF8F0"/>
   <!-- Handloom Fabric Panel -->
   <rect x="105" y="75" width="390" height="310" rx="12" fill="#1B4332" stroke="#6B1D2F" stroke-width="5"/>
   <!-- Ikat Geometric Bands -->

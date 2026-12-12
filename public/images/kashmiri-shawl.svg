@@ -1,5 +1,4 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 480">
-  <rect width="600" height="480" fill="#FDF8F0"/>
   <!-- Folded Pashmina Drape -->
   <path d="M120 85 L480 85 L455 385 L145 385 Z" fill="#6B1D2F" stroke="#D4AF37" stroke-width="5"/>
   <path d="M165 115 L435 115 L418 355 L182 355 Z" fill="#8C263E" stroke="#E07A22" stroke-width="3"/>

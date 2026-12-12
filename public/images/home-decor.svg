@@ -1,5 +1,4 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 480">
-  <rect width="600" height="480" fill="#FDF5E6"/>
   <!-- Brass Urli Bowl -->
   <ellipse cx="300" cy="240" rx="165" ry="38" fill="#8C6214" stroke="#6B1D2F" stroke-width="3"/>
   <path d="M135 240 C145 355 455 355 465 240 Z" fill="#D4AF37" stroke="#8C6214" stroke-width="4"/>

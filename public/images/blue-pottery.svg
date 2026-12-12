@@ -9,7 +9,6 @@
       <stop offset="100%" stop-color="#0F3057"/>
     </linearGradient>
   </defs>
-  <rect width="600" height="480" fill="url(#bgPot)"/>
   <ellipse cx="300" cy="405" rx="125" ry="18" fill="#D5C2A5"/>
   <!-- Blue Pottery Vase Body -->
   <path d="M250 115 L350 115 L335 160 C405 195 415 315 355 395 L245 395 C185 315 195 195 265 160 Z" fill="url(#cobalt)" stroke="#D4AF37" stroke-width="4"/>

@@ -364,50 +364,39 @@ async function toggleAnnouncement(req, res) {
 
 async function resetProject(req, res) {
   let connection;
-
   try {
-        const schemaPath = path.join(__dirname, '..', '..', 'database', 'schema.sql');
-    const schema = fs.readFileSync(schemaPath, 'utf8');
+    connection = await pool.getConnection();
+    await connection.beginTransaction();
 
-    const mysql = require('mysql2/promise');
-    connection = await mysql.createConnection({
-      host: process.env.DB_HOST || 'localhost',
-      port: process.env.DB_PORT || 3306,
-      user: process.env.DB_USER || 'root',
-      password: process.env.DB_PASSWORD || '',
-      multipleStatements: true
-    });
-    await connection.query(schema);
+    // Children first. Users, sellers, coupons, banners and states are kept.
+    const tables = ['ticket_messages', 'support_tickets', 'return_requests', 'reviews',
+      'order_items', 'fraud_alerts', 'withdrawals', 'orders', 'cart', 'wishlists',
+      'products', 'notifications', 'audit_logs'];
+    for (const table of tables) {
+      await connection.query(`DELETE FROM ${table}`);
+    }
+    await connection.query('UPDATE sellers SET gross_revenue = 0, tds_deducted = 0, withdrawable_balance = 0');
+    await connection.query('UPDATE gift_cards SET balance = initial_amount');
 
-    // Record the reset in the newly created audit log table.
-    await logAudit(pool, {
+    await logAudit(connection, {
       actorId: req.user.id,
       actorRole: 'admin',
       action: 'PROJECT_RESET',
       entityType: 'system',
-      details: 'Admin reset the project database to fresh seed state.'
+      details: 'Admin cleared products, orders, payments and transaction history.'
     });
+    await connection.commit();
 
     return res.status(200).json({
       success: true,
-      message: 'Project reset complete. Database restored to fresh seed state.'
+      message: 'Reset complete. Products and transactions cleared; all users kept.'
     });
-
   } catch (error) {
+    if (connection) await connection.rollback();
     console.error('Reset Project Error:', error);
-
-    return res.status(500).json({
-      success: false,
-      message: 'Failed to reset project.',
-      error: process.env.NODE_ENV === 'development'
-        ? error.message
-        : undefined
-    });
-
+    return res.status(500).json({ success: false, message: 'Failed to reset project.' });
   } finally {
-    if (connection) {
-      connection.end();
-    }
+    if (connection) connection.release();
   }
 }
 
