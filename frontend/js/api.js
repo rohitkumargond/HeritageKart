@@ -527,7 +527,7 @@ function initAssistantWidget() {
       reply = 'You can cancel an order before the seller processes it. After that, open a Return Request from your Orders tab — the seller reviews it with the product photo.';
       action = '<a class="assistant-link" href="dashboard.html">Manage Orders →</a>';
     } else if (/seller|verification|kyc|field|gi|authentic/.test(lower)) {
-      reply = 'Every seller completes on-site Field Verification and KYC before listing. GI-tagged crafts carry proof of origin — that is our authenticity promise.';
+      reply = 'Every seller completes Admin-verified KYC before listing. Each craft carries an authenticity code — that is our authenticity promise.';
       action = '<a class="assistant-link" href="index.html#browse-states">See Verified States →</a>';
     } else if (/login|register|account|role/.test(lower)) {
       reply = 'One login for everyone: Buyers shop, Sellers list crafts, and Admin / Support / Field Officers / FinOps run operations from their own portals.';

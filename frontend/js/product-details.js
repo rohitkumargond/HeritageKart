@@ -1,7 +1,7 @@
 // ============================================================================
 // Enterprise Product Details Script (frontend/js/product-details.js)
 // Displays MRP Discount, Dispatch Cutoff, Seller (name + verified tick +
-// state), Add to Cart + Direct Buy, GI Proof & Reviews.
+// state), Add to Cart + Direct Buy, Authenticity Proof & Reviews.
 // ============================================================================
 
 document.addEventListener('DOMContentLoaded', () => {

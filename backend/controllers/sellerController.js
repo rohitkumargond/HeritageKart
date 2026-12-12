@@ -31,10 +31,6 @@ async function getSellerDashboard(req, res) {
       return res.status(404).json({ success: false, message: 'Seller profile not initialized.' });
     }
 
-    const [audits] = await pool.query(
-      'SELECT * FROM field_audits WHERE seller_id = ? ORDER BY created_at DESC LIMIT 1',
-      [seller.id]
-    );
     const [products] = await pool.query(
       'SELECT * FROM products WHERE seller_id = ? ORDER BY id DESC',
       [seller.id]
@@ -99,11 +95,9 @@ async function getSellerDashboard(req, res) {
             store_name: seller.store_name,
             artisan_name: seller.artisan_name,
             registered_state: seller.registered_state,
-            gi_auth_code: seller.gi_auth_code,
             verified_at: seller.verified_at
           }
         : null,
-      latestAudit: audits[0] || null,
       products,
       orders,
       returns,
@@ -136,16 +130,21 @@ async function submitKyc(req, res) {
       craft_discipline,
       pehchan_id,
       gstin,
-      gi_auth_code,
       workshop_address,
       doc_proofs
     } = req.body;
 
-    if (!artisan_name || !store_name || !pehchan_id || !gstin || !gi_auth_code || !workshop_address) {
+    // KYC is locked while under review, once approved, or after revocation
+    if (['pending_verification', 'verified', 'revoked'].includes(seller.kyc_status)) {
+      connection.release();
+      return res.status(403).json({ success: false, message: 'KYC is locked and cannot be edited.' });
+    }
+
+    if (!artisan_name || !store_name || !pehchan_id || !gstin || !workshop_address) {
       connection.release();
       return res.status(400).json({
         success: false,
-        message: 'Please provide Artisan Name, Store Name, Pehchan ID, GSTIN, GI Code, and Workshop Address.'
+        message: 'Please provide Artisan Name, Store Name, Pehchan ID, GSTIN, and Workshop Address.'
       });
     }
 
@@ -153,7 +152,7 @@ async function submitKyc(req, res) {
       connection.release();
       return res.status(400).json({
         success: false,
-        message: 'Please upload at least one image proof (Pehchan card, GI certificate, or workshop photo).'
+        message: 'Please upload at least one image proof (Pehchan card or workshop photo).'
       });
     }
 
@@ -162,7 +161,7 @@ async function submitKyc(req, res) {
     await connection.query(
       `UPDATE sellers
        SET artisan_name = ?, store_name = ?, craft_discipline = ?,
-           pehchan_id = ?, gstin = ?, gi_auth_code = ?,
+           pehchan_id = ?, gstin = ?,
            workshop_address = ?, doc_proofs_json = ?, kyc_status = 'pending_verification'
        WHERE id = ?`,
       [
@@ -171,7 +170,6 @@ async function submitKyc(req, res) {
         (craft_discipline || seller.craft_discipline).trim(),
         pehchan_id.trim(),
         gstin.trim().toUpperCase(),
-        gi_auth_code.trim().toUpperCase(),
         workshop_address.trim(),
         JSON.stringify(doc_proofs),
         seller.id
@@ -288,7 +286,7 @@ async function createSellerProduct(req, res) {
     // Exclusive NEW Badge Engine: strip NEW flag from all older items of this seller
     await connection.query('UPDATE products SET is_new_for_seller = 0 WHERE seller_id = ?', [seller.id]);
 
-    const giCode = `${seller.gi_auth_code || 'GI-IN'}-${Math.floor(100 + Math.random() * 899)}`;
+    const authCode = `${seller.license_number || 'HK-' + seller.id}-P${Date.now().toString(36).toUpperCase()}`;
     const [prodRes] = await connection.query(
       `INSERT INTO products
        (seller_id, name, description, mrp, price, stock, image, state, category,
@@ -308,7 +306,7 @@ async function createSellerProduct(req, res) {
         heritage_story.trim(),
         Number(dispatch_hours) || 24,
         Number(dispatch_minutes) || 0,
-        giCode
+        authCode
       ]
     );
 

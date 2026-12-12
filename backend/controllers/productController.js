@@ -1,7 +1,7 @@
 // ============================================================================
 // Enterprise Product & Storefront Controller (productController.js)
 // Serves public catalog (only verified, unlocked products), PIN code delivery
-// estimator, GI authenticity proof records, announcements, and buyer reviews.
+// estimator, authenticity proof records, announcements, and buyer reviews.
 // ============================================================================
 
 const { pool } = require('../config/db');
@@ -151,7 +151,7 @@ async function getProductsByIds(req, res) {
 
 /**
  * GET /api/products/:id
- * Public: returns product details, seller verification & GI proof, and reviews.
+ * Public: returns product details, seller verification & authenticity proof, and reviews.
  */
 async function getProductById(req, res) {
   try {
@@ -164,7 +164,7 @@ async function getProductById(req, res) {
       `
       SELECT 
         p.*, s.store_name, s.kyc_status AS seller_kyc_status, s.license_number AS seller_license_number,
-        s.gi_auth_code, s.registered_state AS seller_state,
+        s.registered_state AS seller_state,
         ROUND(COALESCE(AVG(r.rating), 4.7), 1) AS avg_rating,
         COUNT(r.id) AS review_count
       FROM products p
@@ -175,7 +175,7 @@ async function getProductById(req, res) {
         p.id, p.seller_id, p.name, p.description, p.mrp, p.price, p.stock, p.image,
         p.state, p.category, p.artisan_name, p.heritage_story, p.dispatch_hours,
         p.dispatch_minutes, p.gi_certificate_code, p.is_new_for_seller, p.is_locked, p.created_at,
-        s.store_name, s.kyc_status, s.license_number, s.gi_auth_code, s.registered_state
+        s.store_name, s.kyc_status, s.license_number, s.registered_state
       `,
       [productId]
     );

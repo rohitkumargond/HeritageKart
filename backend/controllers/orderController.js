@@ -306,7 +306,7 @@ async function getMyOrders(req, res) {
 
 /**
  * GET /api/orders/:id/invoice
- * Unlocks Retail Tax Invoice & GI Authenticity Certificate ONLY after order reaches Delivered.
+ * Unlocks Retail Tax Invoice & Authenticity Certificate ONLY after order reaches Delivered.
  */
 async function getOrderInvoice(req, res) {
   try {

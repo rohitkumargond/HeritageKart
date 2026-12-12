@@ -93,7 +93,7 @@ function renderKycQueue(sellers) {
               <div style="font-size:0.84rem; color:var(--muted);">
                 Pehchan: <strong>${escapeHTML(s.pehchan_id || 'Not Submitted')}</strong> •
                 GSTIN: <strong>${escapeHTML(s.gstin || 'Not Submitted')}</strong> •
-                GI: <strong>${escapeHTML(s.gi_auth_code || 'Not Submitted')}</strong>
+                Seller ID: <strong>${escapeHTML(s.license_number || 'Issued on approval')}</strong>
               </div>
             </div>
             <div>

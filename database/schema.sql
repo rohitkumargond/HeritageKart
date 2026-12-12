@@ -424,4 +424,4 @@ INSERT INTO support_tickets (id, ticket_number, user_id, source_role, category, 
 (2, 'TKT-HK-4002', 4, 'seller', 'payout_inquiry', 'low', 1, 'Confirming Form 16A TDS schedule for settled Mithila order', 'in_review', 0.00);
 
 INSERT INTO announcements (title, message, severity, is_active) VALUES
-('Festive Artisan Showcase', 'Discover GI-tagged handicrafts direct from master artisans across India.', 'promo', 1);
+('Festive Artisan Showcase', 'Discover verified handicrafts direct from master artisans across India.', 'promo', 1);

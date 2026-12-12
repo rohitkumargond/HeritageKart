@@ -37,6 +37,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   loadAllHomeProducts();
+  document.getElementById('loadMoreBtn')?.addEventListener('click', appendHomeProducts);
   loadStatesDirectory();
   initNewsletter();
   loadAdminSlider();
@@ -488,7 +489,7 @@ const STATE_CRAFT_META = {
 function getStateLogoSvg(stateName) {
   const meta = STATE_CRAFT_META[stateName] || {
     code: stateName.slice(0, 2).toUpperCase(),
-    craft: 'GI Heritage Craft',
+    craft: 'Heritage Craft',
     icon: '🪔',
     bg: '#6B1D1D',
     accent: '#D4AF37'

@@ -1,7 +1,7 @@
 // ============================================================================
 // Buyer Dashboard Script (frontend/js/dashboard.js)
 // Strictly Buyer Only. Powers Orders with animated status lines, Invoices &
-// GI Certificates, Return Requests, Ledger, past Support conversations and
+// Authenticity Certificates, Return Requests, Ledger, past Support conversations and
 // Profile settings.
 // ============================================================================
 
@@ -69,7 +69,7 @@ async function loadMyOrders() {
       container.innerHTML = `
         <div class="card-panel" style="text-align:center; padding:2.4rem;">
           <h3>No orders placed yet</h3>
-          <p style="color:var(--muted); margin:0.5rem 0 1rem;">Discover GI-verified handicrafts from across India.</p>
+          <p style="color:var(--muted); margin:0.5rem 0 1rem;">Discover verified handicrafts from across India.</p>
           <a href="products.html" class="btn btn-primary">Explore Crafts</a>
         </div>
       `;
@@ -151,7 +151,7 @@ function renderOrderCard(order) {
 
       <div style="display:flex; gap:0.6rem; flex-wrap:wrap; margin-top:0.9rem;">
         <button type="button" class="btn btn-green btn-sm invoice-btn" data-id="${order.id}" ${!isDelivered ? 'disabled title="Unlocks after Delivered"' : ''}>
-          ${isDelivered ? '📜 Invoice & GI Certificate' : '🔒 Invoice Unlocks on Delivery'}
+          ${isDelivered ? '📜 Invoice & Certificate' : '🔒 Invoice Unlocks on Delivery'}
         </button>
         ${returnBtn}
         ${cancelBtn}
@@ -261,7 +261,7 @@ function openReturnModal(orderId) {
 }
 
 // ----------------------------------------------------------------------------
-// Invoice & GI Certificate
+// Invoice & Certificate
 // ----------------------------------------------------------------------------
 async function openInvoiceModal(orderId) {
   try {
@@ -289,7 +289,7 @@ async function openInvoiceModal(orderId) {
           <div style="margin-bottom:0.65rem;">
             <strong>${escapeHTML(i.product_name)}</strong> × ${i.quantity} — ${formatINR(i.price * i.quantity)}<br />
             <small style="color:var(--dark-green);">
-              ✓ GI Certificate: <strong>${escapeHTML(i.gi_certificate_code)}</strong> |
+              ✓ Authenticity Code: <strong>${escapeHTML(i.gi_certificate_code)}</strong> |
               Seller: ${escapeHTML(i.store_name)} (GSTIN: ${escapeHTML(i.gstin || 'Registered')})
             </small>
           </div>

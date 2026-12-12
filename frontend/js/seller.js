@@ -50,7 +50,6 @@ async function loadSellerDashboard() {
     document.getElementById('kycStore').value = s.store_name || '';
     document.getElementById('kycPehchan').value = s.pehchan_id || '';
     document.getElementById('kycGstin').value = s.gstin || '';
-    document.getElementById('kycGi').value = s.gi_auth_code || '';
     document.getElementById('kycAddress').value = s.workshop_address || '';
 
     const isVerified = s.kyc_status === 'verified';
@@ -60,15 +59,13 @@ async function loadSellerDashboard() {
     const publishBtn = document.getElementById('publishProductBtn');
     if (!isVerified) {
       viewOnly.classList.remove('hidden');
-// Replace viewOnly.innerHTML inside loadSellerDashboard():
-if (!isVerified) {
-  viewOnly.classList.remove('hidden');
-  viewOnly.innerHTML =
-    s.kyc_status === 'unverified'
-      ? `🔒 <strong>View-Only Mode (KYC Not Submitted):</strong> Go to the <strong>KYC</strong> tab and upload your document image proofs for Admin approval.`
-      : `⏳ <strong>View-Only Mode (${escapeHTML(s.kyc_status.replace(/_/g, ' '))}):</strong> Your KYC image proofs are awaiting Admin review.`;
-  publishBtn.disabled = true;
-}   
+      viewOnly.innerHTML = {
+        unverified: '🔒 <strong>KYC not submitted:</strong> upload your documents in the KYC tab.',
+        pending_verification: '⏳ <strong>Under review:</strong> your KYC is locked until the Admin decides.',
+        rejected: '❌ <strong>KYC rejected:</strong> correct your details in the KYC tab and resubmit.',
+        revoked: '🔒 <strong>License revoked:</strong> please contact Support.'
+      }[s.kyc_status] || '';
+      publishBtn.disabled = true;
 
 
     } else {
@@ -76,9 +73,10 @@ if (!isVerified) {
       publishBtn.disabled = false;
     }
 
-    // Once verified the KYC tab disappears — there is nothing left to submit.
-    const kycTabBtn = document.getElementById('kycTabBtn');
-    if (kycTabBtn) kycTabBtn.classList.toggle('hidden', isVerified);
+    // Lock the KYC form while under review, once approved, or after revocation.
+    const kycLocked = ['pending_verification', 'verified', 'revoked'].includes(s.kyc_status);
+    document.querySelectorAll('#kycSubmitForm input, #kycSubmitForm textarea, #kycSubmitForm button')
+      .forEach((el) => { el.disabled = kycLocked; });
 
     // Certificate card (only reachable via deep link when not verified)
     const certEl = document.getElementById('licenseCertPanel');
@@ -89,11 +87,10 @@ if (!isVerified) {
           <h2 style="margin-bottom:0.35rem;">Seller Certificate</h2>
           <p style="font-size:0.86rem; color:var(--dark-green); font-weight:700;">VERIFIED SELLER</p>
           <hr style="margin:0.8rem 0; border-color:var(--gold);" />
-          <p><strong>License No:</strong> ${escapeHTML(data.certificate.license_number)}</p>
+          <p><strong>Seller ID:</strong> ${escapeHTML(data.certificate.license_number)}</p>
           <p><strong>Store:</strong> ${escapeHTML(data.certificate.store_name)}</p>
           <p><strong>Artisan:</strong> ${escapeHTML(data.certificate.artisan_name)}</p>
           <p><strong>Origin State:</strong> ${escapeHTML(data.certificate.registered_state)}</p>
-          <p><strong>GI Code:</strong> ${escapeHTML(data.certificate.gi_auth_code)}</p>
         </div>
       `;
     } else if (certEl) {
@@ -102,8 +99,7 @@ if (!isVerified) {
           <div style="font-size:2.2rem;">🔒</div>
           <h3>Certificate Locked</h3>
           <p style="color:var(--muted); margin-top:0.4rem;">
-            Field audit status: <strong>${escapeHTML(data.latestAudit?.status || 'Not Scheduled')}</strong><br />
-            It unlocks as soon as verification completes.
+            Your Seller ID is issued automatically when the Admin approves your KYC.
           </p>
         </div>
       `;
@@ -527,7 +523,6 @@ document.getElementById('kycSubmitForm').addEventListener('submit', async (e) =>
         store_name: document.getElementById('kycStore').value.trim(),
         pehchan_id: document.getElementById('kycPehchan').value.trim(),
         gstin: document.getElementById('kycGstin').value.trim(),
-        gi_auth_code: document.getElementById('kycGi').value.trim(),
         workshop_address: document.getElementById('kycAddress').value.trim(),
         doc_proofs: upData.proofUrls
       })
@@ -580,27 +575,6 @@ document.getElementById('kycSubmitForm').addEventListener('submit', async (e) =>
       showToast('✨ ' + res.message);
       e.target.reset();
       if (imagePreview) imagePreview.classList.add('hidden');
-      loadSellerDashboard();
-    } catch (err) {
-      showAlert('sellerAlert', err.message, 'error');
-    }
-  });
-
-  document.getElementById('kycSubmitForm').addEventListener('submit', async (e) => {
-    e.preventDefault();
-    try {
-      const res = await apiRequest('/seller/kyc', {
-        method: 'POST',
-        body: JSON.stringify({
-          artisan_name: document.getElementById('kycArtisan').value.trim(),
-          store_name: document.getElementById('kycStore').value.trim(),
-          pehchan_id: document.getElementById('kycPehchan').value.trim(),
-          gstin: document.getElementById('kycGstin').value.trim(),
-          gi_auth_code: document.getElementById('kycGi').value.trim(),
-          workshop_address: document.getElementById('kycAddress').value.trim()
-        })
-      });
-      showToast('📋 ' + res.message);
       loadSellerDashboard();
     } catch (err) {
       showAlert('sellerAlert', err.message, 'error');
