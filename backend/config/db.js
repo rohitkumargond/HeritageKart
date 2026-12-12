@@ -44,6 +44,64 @@ const pool = mysql.createPool({
   // MySQL 8+ uses caching_sha2_password by default. Allow the driver to
   // retrieve the server's RSA public key so local password auth works without TLS.
   allowPublicKeyRetrieval: true
+
+  // Load environment variables from the .env file into process.env
+const dotenv = require('dotenv');
+const path = require('path');
+
+// Resolve the .env path relative to the backend folder
+dotenv.config({ path: path.join(__dirname, '..', '.env') });
+
+// Import the promise-based version of mysql2 for async/await support
+const mysql = require('mysql2/promise');
+
+// Enable TLS for TiDB Cloud / cloud MySQL when DB_SSL=true or host is tidbcloud.com
+const useSsl =
+  process.env.DB_SSL === 'true' ||
+  (process.env.DB_HOST && process.env.DB_HOST.includes('tidbcloud.com'));
+
+// Create a reusable connection pool instead of a single connection.
+// A pool automatically manages multiple simultaneous requests and reconnects.
+const pool = mysql.createPool({
+  // Database server address (usually 'localhost' for local development)
+  host: process.env.DB_HOST || 'localhost',
+
+  // MySQL username (commonly 'root' on local setups)
+  user: process.env.DB_USER || 'root',
+
+  // MySQL password from .env (empty string if no password is set locally)
+  password: process.env.DB_PASSWORD || '',
+
+  // Target database name created by schema.sql
+  database: process.env.DB_NAME || 'heritagekart_db',
+
+  // Default MySQL port is 3306
+  port: Number(process.env.DB_PORT) || 3306,
+
+  // Queue incoming requests when all connections are temporarily busy
+  waitForConnections: true,
+
+  // Maximum number of open connections kept in the pool at once
+  connectionLimit: 10,
+
+  // Maximum queued requests (0 = unlimited queue)
+  queueLimit: 0,
+
+  // MySQL 8+ uses caching_sha2_password by default. Allow the driver to
+  // retrieve the server's RSA public key so local password auth works without TLS.
+  allowPublicKeyRetrieval: true,
+
+  // Cloud MySQL / TiDB Serverless requires TLS encryption
+  ...(useSsl
+    ? {
+        ssl: {
+          minVersion: 'TLSv1.2',
+          rejectUnauthorized: true,
+        },
+      }
+    : {}),
+});
+
 });
 
 // Helper function to verify the MySQL connection when the server starts
