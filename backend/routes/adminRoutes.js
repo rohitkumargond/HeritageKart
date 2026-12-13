@@ -88,6 +88,7 @@ router.post('/sale', async (req, res) => {
   try {
     await require('../config/db').pool.query(
       'INSERT INTO site_sale (id, percent) VALUES (1, ?) ON DUPLICATE KEY UPDATE percent = ?', [percent, percent]);
+    await require('../utils/sale').loadSale();
     return res.json({ success: true, message: percent ? `${percent}% off is now live on all products.` : 'Sale ended.' });
   } catch (error) {
     console.error('Sale Error:', error);

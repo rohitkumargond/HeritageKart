@@ -1,4 +1,4 @@
-const { SALE_PRICE } = require('../utils/sale');
+const { salePrice } = require('../utils/sale');
 // ============================================================================
 // Enterprise Product & Storefront Controller (productController.js)
 // Serves public catalog (only verified, unlocked products), PIN code delivery
@@ -18,7 +18,7 @@ async function getAllProducts(req, res) {
 
     let sql = `
       SELECT 
-        p.id, p.seller_id, p.name, p.description, p.mrp, ${SALE_PRICE} AS price, p.stock, p.image,
+        p.id, p.seller_id, p.name, p.description, p.mrp, ${salePrice()} AS price, p.stock, p.image,
         p.state, p.category, p.artisan_name, p.heritage_story,
         p.dispatch_hours, p.dispatch_minutes, p.gi_certificate_code, p.is_new_for_seller,
         s.store_name, s.kyc_status AS seller_kyc_status, s.license_number AS seller_license_number,
@@ -52,25 +52,25 @@ async function getAllProducts(req, res) {
     }
 
     if (minPrice !== undefined && minPrice !== '' && !Number.isNaN(Number(minPrice))) {
-      sql += ` AND ${SALE_PRICE} >= ?`;
+      sql += ` AND ${salePrice()} >= ?`;
       params.push(Number(minPrice));
     }
 
     if (maxPrice !== undefined && maxPrice !== '' && !Number.isNaN(Number(maxPrice))) {
-      sql += ` AND ${SALE_PRICE} <= ?`;
+      sql += ` AND ${salePrice()} <= ?`;
       params.push(Number(maxPrice));
     }
 
     sql += ` GROUP BY
-      p.id, p.seller_id, p.name, p.description, p.mrp, ${SALE_PRICE} AS price, p.stock, p.image,
+      p.id, p.seller_id, p.name, p.description, p.mrp, p.price, p.stock, p.image,
       p.state, p.category, p.artisan_name, p.heritage_story,
       p.dispatch_hours, p.dispatch_minutes, p.gi_certificate_code, p.is_new_for_seller,
       s.store_name, s.kyc_status, s.license_number`;
 
     if (sort === 'price_asc') {
-      sql += ` ORDER BY ${SALE_PRICE} ASC`;
+      sql += ` ORDER BY ${salePrice()} ASC`;
     } else if (sort === 'price_desc') {
-      sql += ` ORDER BY ${SALE_PRICE} DESC`;
+      sql += ` ORDER BY ${salePrice()} DESC`;
     } else {
       sql += ' ORDER BY p.is_new_for_seller DESC, p.id ASC';
     }
@@ -137,7 +137,7 @@ async function getProductsByIds(req, res) {
     }
 
     const [products] = await pool.query(
-      `SELECT p.id, p.name, p.mrp, ${SALE_PRICE} AS price, p.stock, p.image, p.state, p.category, p.artisan_name,
+      `SELECT p.id, p.name, p.mrp, ${salePrice()} AS price, p.stock, p.image, p.state, p.category, p.artisan_name,
               p.is_new_for_seller, s.kyc_status AS seller_kyc_status, s.license_number AS seller_license_number
        FROM products p
        INNER JOIN sellers s ON p.seller_id = s.id
@@ -164,7 +164,7 @@ async function getProductById(req, res) {
     const [productRows] = await pool.query(
       `
       SELECT 
-        p.*, ${SALE_PRICE} AS price, s.store_name, s.kyc_status AS seller_kyc_status, s.license_number AS seller_license_number,
+        p.*, ${salePrice()} AS price, s.store_name, s.kyc_status AS seller_kyc_status, s.license_number AS seller_license_number,
         s.registered_state AS seller_state,
         ROUND(COALESCE(AVG(r.rating), 4.7), 1) AS avg_rating,
         COUNT(r.id) AS review_count
@@ -173,7 +173,7 @@ async function getProductById(req, res) {
       LEFT JOIN reviews r ON p.id = r.product_id
       WHERE p.id = ? AND p.is_locked = 0 AND s.kyc_status = 'verified'
       GROUP BY
-        p.id, p.seller_id, p.name, p.description, p.mrp, ${SALE_PRICE} AS price, p.stock, p.image,
+        p.id, p.seller_id, p.name, p.description, p.mrp, p.price, p.stock, p.image,
         p.state, p.category, p.artisan_name, p.heritage_story, p.dispatch_hours,
         p.dispatch_minutes, p.gi_certificate_code, p.is_new_for_seller, p.is_locked, p.created_at,
         s.store_name, s.kyc_status, s.license_number, s.registered_state

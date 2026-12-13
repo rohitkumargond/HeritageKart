@@ -76,4 +76,5 @@ app.listen(PORT, async () => {
   console.log(`\n🪔 HeritageKart Enterprise Server running at http://localhost:${PORT}`);
   await testDatabaseConnection();
   await require('./utils/mediaStore').migrateInlineImages();
+  await require('./utils/sale').loadSale();
 });
