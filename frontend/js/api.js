@@ -1165,3 +1165,29 @@ document.addEventListener('DOMContentLoaded', () => {
   script.src = 'https://translate.google.com/translate_a/element.js?cb=initSiteTranslate';
   document.body.appendChild(script);
 });
+
+// Footer extras: clickable email, social "coming soon", and real products under Popular Crafts
+document.addEventListener('DOMContentLoaded', async () => {
+  const footer = document.querySelector('footer');
+  if (!footer) return;
+  footer.querySelectorAll('.contact-line').forEach((line) => {
+    const email = line.textContent.match(/[\w.+-]+@[\w-]+\.\w+/)?.[0];
+    if (email && !line.querySelector('a')) {
+      line.innerHTML = line.innerHTML.replace(email, `<a href="mailto:${email}">${email}</a>`);
+    }
+  });
+  footer.querySelectorAll('.social-icons a').forEach((icon) => icon.addEventListener('click', (e) => {
+    e.preventDefault();
+    showToast(`${icon.getAttribute('aria-label')} page coming soon!`);
+  }));
+  const heading = [...footer.querySelectorAll('h3, h4')].find((h) => h.textContent.trim() === 'Popular Crafts');
+  const list = heading?.parentElement.querySelector('ul');
+  if (!list) return;
+  try {
+    const { products } = await apiRequest('/products');
+    if (products.length) {
+      list.innerHTML = products.slice(0, 5)
+        .map((p) => `<li><a href="product-details.html?id=${p.id}">${escapeHTML(p.name)}</a></li>`).join('');
+    }
+  } catch { /* keep the built-in list */ }
+});

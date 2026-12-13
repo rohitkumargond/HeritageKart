@@ -24,6 +24,7 @@ const app = express();
 const PORT = process.env.PORT || 5000;
 
 app.use(cors());
+app.use(require('compression')()); // smaller, faster responses
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
@@ -64,7 +65,7 @@ app.get('/media/:id', require('./utils/mediaStore').serveFile);
 app.use(express.static(path.join(__dirname, '..', 'public')));
 
 // Serve original root images folder
-app.use('/images', express.static(path.join(__dirname, '..', 'images')));
+app.use('/images', express.static(path.join(__dirname, '..', 'images'), { maxAge: '1d' }));
 
 app.use(express.static(path.join(__dirname, '..', 'frontend')));
 
