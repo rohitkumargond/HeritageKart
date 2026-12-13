@@ -160,7 +160,7 @@ function renderSellerProducts(products) {
           </div>
         </td>
         <td>
-          ${p.is_new_for_seller ? '<span class="badge badge-new">NEW</span>' : '<span class="badge badge-category">Standard</span>'}
+          
           ${p.is_locked ? '<span class="badge badge-danger">Locked</span>' : ''}
         </td>
         <td style="display:flex; gap:0.4rem;">
@@ -707,7 +707,7 @@ async function loadSellerTickets() {
 
 // Values match the home page category tabs
 const PRODUCT_CATEGORIES = [['Textiles', 'Textiles'], ['Paintings', 'Paintings & Art'], ['Pottery', 'Pottery'],
-  ['Jewellery', 'Jewellery'], ['Home Decor', 'Home Decor'], ['Toys', 'Toys & Gifts']];
+  ['Jewellery', 'Jewellery'], ['Home Decor', 'Home Decor'], ['Utensils', 'Utensils'], ['Antique-Style Collectibles', 'Antique-Style Collectibles'], ['Metal Craft', 'Metal Craft'], ['Wood Craft', 'Wood Craft'], ['Stone Craft', 'Stone Craft'], ['Bamboo & Cane', 'Bamboo & Cane'], ['Leather Craft', 'Leather Craft'], ['Musical Instruments', 'Musical Instruments']];
 
 function categoryOptions(current) {
   const known = PRODUCT_CATEGORIES.some(([value]) => value === current);

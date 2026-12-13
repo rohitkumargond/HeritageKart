@@ -18,7 +18,7 @@ const HOME_CATEGORY_GROUPS = {
   'Pottery': ['Pottery', 'Blue Pottery'],
   'Jewellery': ['Jewellery', 'Tribal Jewellery'],
   'Home Decor': ['Home Decor', 'Decor'],
-  'Toys': ['Toys', 'Wooden Toys', 'Artisan Gifts']
+  'Utensils': ['Utensils']
 };
 
 document.addEventListener('DOMContentLoaded', () => {
