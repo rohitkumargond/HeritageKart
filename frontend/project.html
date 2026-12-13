@@ -5,17 +5,24 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Project Report | HeritageKart</title>
   <link rel="stylesheet" href="css/style.css" />
+  <style>body{background:#fbf7f0;color:#2b1d1d}header{background:#4a1024;color:#f6e9d8;text-align:center;padding:2.5rem 1rem}header h1{color:#f2d98f;font-size:2.4rem;margin:.4rem 0}main{max-width:860px;margin:0 auto;padding:1.5rem 1rem}section{background:#fff;border:1px solid #eaddc8;border-radius:12px;padding:1.3rem 1.5rem;margin-bottom:1rem;line-height:1.7}h2{font-size:1.25rem;color:#6b1d2f;margin:0 0 .8rem;display:flex;gap:.6rem}h2 span{color:#c9751f}ul,ol{padding-left:1.2rem;list-style:revert}table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:.55rem .7rem;border-bottom:1px solid #eaddc8}th{background:#f6ead6}.scroll{overflow-x:auto}.actions{display:flex;gap:.7rem;flex-wrap:wrap;justify-content:center}</style>
 </head>
 <body>
-  <main class="container" style="max-width:800px; padding:1.5rem 1rem;">
-    <p><a href="index.html">← Back to HeritageKart</a></p>
-    <div class="card-panel" style="margin-bottom:1rem;"><h2>Project</h2><p><b>HeritageKart</b>: a multi-role Indian handicrafts storefront and ERP web application.<br>IT 595A, E-Commerce and ERP Lab, 5th Semester, Department of Information Technology, Narula Institute of Technology. Submitted to Prof. Subhadip Manna.</p></div>
-    <div class="card-panel" style="margin-bottom:1rem;"><h2>Group</h2><ul><li>Rahul Sah (194, 2024–2028)</li><li>Rohit Kumar Gond (195, 2024–2028)</li><li>Rohit Mondal (196, 2024–2028)</li><li>Md Iqubal Hussain (191, 2023–2028)</li></ul></div>
-    <div class="card-panel" style="margin-bottom:1rem;"><h2>Introduction</h2><p>Artisans often rely on middlemen, and buyers can be unsure where a craft came from. HeritageKart joins a shopping storefront with back-office dashboards for buyers, sellers, admins, support and finance staff.</p></div>
-    <div class="card-panel" style="margin-bottom:1rem;"><h2>Objectives</h2><ol><li>Craft discovery by state and category</li><li>Separate user roles with JWT login</li><li>Seller onboarding with KYC review</li><li>Reliable cart, stock and order workflow</li><li>Seller ledger, TDS, payouts and disputes</li></ol></div>
-    <div class="card-panel" style="margin-bottom:1rem;"><h2>Technology</h2><p>HTML5, CSS3, JavaScript, Node.js, Express.js, MySQL, JWT, bcrypt and multer.</p></div>
-    <div class="card-panel" style="margin-bottom:1rem;"><h2>Methodology</h2><p>Three tiers: web pages, an Express REST API and a relational database. Users log in by role, sellers pass KYC before listing, and checkout runs in a database transaction that reserves stock and holds payment.</p></div>
-    <p><a class="btn btn-primary" href="project-report.pdf" target="_blank" rel="noopener">Open full report (PDF)</a></p>
+  <header>
+    <p>Narula Institute of Technology • Department of Information Technology</p>
+    <h1>HeritageKart</h1>
+    <p>A Multi-Role Indian Handicrafts Storefront &amp; ERP Web Application</p>
+    <p>E-Commerce and ERP Lab (IT 595A) • 5th Semester</p>
+  </header>
+  <main>
+    <section><h2>Project Team</h2><div class="scroll"><table><tr><th>Name</th><th>Roll No.</th><th>Session</th></tr><tr><td>Rahul Sah</td><td>194</td><td>2024–2028</td></tr><tr><td>Rohit Kumar Gond</td><td>195</td><td>2024–2028</td></tr><tr><td>Rohit Mondal</td><td>196</td><td>2024–2028</td></tr><tr><td>Md Iqubal Hussain</td><td>191</td><td>2023–2028</td></tr></table></div><p><b>Submitted to:</b> Prof. Subhadip Manna</p></section>
+    <section id="s1"><h2><span>1</span>Introduction</h2><p>Small artisans often depend on middlemen, and buyers can be unsure where a craft came from. HeritageKart is a full-stack web application that joins an online handicraft storefront with the back-office work of a marketplace: seller verification, stock, payment holding, tax deduction, delivery and support.</p></section>
+    <section id="s2"><h2><span>2</span>Objectives</h2><ul><li>Discover crafts by Indian state and category.</li><li>Keep separate, secure workspaces for each user role.</li><li>List products only after seller KYC approval.</li><li>Protect stock and money records with database transactions.</li><li>Maintain seller earnings, TDS, payouts and support tickets.</li></ul></section>
+    <section id="s3"><h2><span>3</span>User Roles</h2><div class="scroll"><table><tr><th>Role</th><th>Main work</th></tr><tr><td>Buyer</td><td>Browse, order, track and download invoices</td></tr><tr><td>Seller</td><td>KYC, list products, pack and dispatch orders</td></tr><tr><td>Admin</td><td>Approve KYC, manage banners and sales, confirm delivery</td></tr><tr><td>Support</td><td>Resolve tickets and disputes</td></tr><tr><td>FinOps</td><td>Payouts, compliance alerts and transactions</td></tr></table></div></section>
+    <section id="s4"><h2><span>4</span>Technology</h2><div class="scroll"><table><tr><th>Layer</th><th>Used</th></tr><tr><td>Frontend</td><td>HTML5, CSS3, JavaScript</td></tr><tr><td>Backend</td><td>Node.js, Express.js</td></tr><tr><td>Database</td><td>MySQL-compatible (TiDB in deployment)</td></tr><tr><td>Security</td><td>JWT, bcrypt</td></tr><tr><td>Hosting</td><td>Render</td></tr></table></div></section>
+    <section id="s5"><h2><span>5</span>Order Workflow</h2><ol><li>The buyer places an order and the payment is held.</li><li>The seller packs, dispatches and marks it out for delivery.</li><li>The admin confirms delivery and the held payment is cleared.</li><li>The buyer downloads the invoice and authenticity slip.</li></ol></section>
+    <section id="s6"><h2><span>6</span>Future Scope</h2><ul><li>Live payment gateway and courier tracking.</li><li>Hindi and Bengali language support.</li><li>QR codes linking each item to its artisan record.</li></ul></section>
+    <p class="actions"><a class="btn btn-primary" href="project-report.pdf" target="_blank" rel="noopener">Open Full Report (PDF)</a><a class="btn btn-outline" href="index.html">Back to Store</a></p>
   </main>
 </body>
 </html>

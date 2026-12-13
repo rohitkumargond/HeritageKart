@@ -826,7 +826,7 @@ history.replaceState(null, '', `#${hash}`);
       document.getElementById('notifBellBtn').addEventListener('click', openNotificationsModal);
       document.getElementById('userChipBtn').addEventListener('click', openDisplayNameModal);
     } else {
-      navAuthArea.innerHTML = `<a href="login.html" class="btn btn-secondary btn-sm">Login / Register</a>`;
+      navAuthArea.innerHTML = `<a href="login.html" class="btn btn-secondary btn-sm">Login<span class="hide-sm"> / Register</span></a>`;
     }
   }
 
@@ -848,6 +848,7 @@ function renderBottomNav() {
     guest: [
       { href: 'index.html', label: 'Home', icon: '🏠' },
       { href: 'products.html', label: 'Products', icon: '🏺' },
+      { href: 'cart.html', label: 'Cart', icon: '🛒' },
       { href: 'wishlist.html', label: 'Wishlist', icon: '❤️' },
       { href: 'login.html', label: 'Login', icon: '🔑' }
     ],
@@ -1134,4 +1135,33 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (percent > 0) document.body.insertAdjacentHTML('afterbegin',
       `<div class="top-strip">🎉 ${Number(percent)}% OFF on all products, live now!</div>`);
   } catch { /* no strip if the sale can't be read */ }
+});
+
+// Languages offered by Google Translate (Kashmiri is not available there)
+const SITE_LANGUAGES = [['en', 'English'], ['as', 'অসমীয়া'], ['bn', 'বাংলা'], ['brx', 'बड़ो'], ['doi', 'डोगरी'], ['gu', 'ગુજરાતી'],
+  ['hi', 'हिन्दी'], ['kn', 'ಕನ್ನಡ'], ['gom', 'कोंकणी'], ['mai', 'मैथिली'], ['ml', 'മലയാളം'], ['mni-Mtei', 'ꯃꯤꯇꯩꯂꯣꯟ'], ['mr', 'मराठी'],
+  ['ne', 'नेपाली'], ['or', 'ଓଡ଼ିଆ'], ['pa', 'ਪੰਜਾਬੀ'], ['sa', 'संस्कृतम्'], ['sat', 'ᱥᱟᱱᱛᱟᱲᱤ'], ['sd', 'سنڌي'], ['ta', 'தமிழ்'], ['te', 'తెలుగు'], ['ur', 'اردو']];
+
+function setSiteLanguage(code) {
+  localStorage.setItem('siteLang', code);
+  const value = code === 'en' ? ';max-age=0' : '';
+  document.cookie = `googtrans=/en/${code};path=/${value}`;
+  window.location.reload();
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  const current = localStorage.getItem('siteLang') || 'en';
+  const host = document.querySelector('footer .footer-legal') || document.querySelector('footer') || document.querySelector('main');
+  if (!host) return;
+  host.insertAdjacentHTML('beforeend', `<select id="langSelect" class="lang-select notranslate" translate="no" aria-label="Language">
+    ${SITE_LANGUAGES.map(([code, name]) => `<option value="${code}" ${code === current ? 'selected' : ''}>🌐 ${name}</option>`).join('')}</select>`);
+  document.getElementById('langSelect').addEventListener('change', (e) => setSiteLanguage(e.target.value));
+  document.querySelectorAll('.logo').forEach((el) => el.classList.add('notranslate'));
+  if (current === 'en') return;
+  document.cookie = `googtrans=/en/${current};path=/`;
+  document.body.insertAdjacentHTML('beforeend', '<div id="gtBox" hidden></div>');
+  window.initSiteTranslate = () => new google.translate.TranslateElement({ pageLanguage: 'en', autoDisplay: false }, 'gtBox');
+  const script = document.createElement('script');
+  script.src = 'https://translate.google.com/translate_a/element.js?cb=initSiteTranslate';
+  document.body.appendChild(script);
 });

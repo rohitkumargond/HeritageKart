@@ -641,3 +641,60 @@ async function loadDeliveries() {
   }
 }
 document.addEventListener('DOMContentLoaded', loadDeliveries);
+
+// Banner picker: state, then category, then product
+async function setupBannerPicker() {
+  const [auto, state, category, list, add] = ['bnAuto', 'bnState', 'bnCategory', 'bnProduct', 'bnAdd']
+    .map((id) => document.getElementById(id));
+  if (!add) return;
+  const fill = (el, first, items) => {
+    el.innerHTML = first + items.map(([v, t]) => `<option value="${escapeHTML(String(v))}">${escapeHTML(t)}</option>`).join('');
+  };
+  try {
+    const { products } = await apiRequest('/products');
+    auto.checked = (await apiRequest('/banner-auto')).on;
+    const unique = (rows, key) => [...new Set(rows.map((p) => p[key]))].sort().map((v) => [v, v]);
+    fill(state, '<option value="">1. Choose state</option>', unique(products, 'state'));
+    state.addEventListener('change', () => {
+      fill(category, '<option value="">2. Choose category</option>', unique(products.filter((p) => p.state === state.value), 'category'));
+      category.disabled = !state.value;
+      list.innerHTML = '';
+      list.disabled = add.disabled = true;
+    });
+    category.addEventListener('change', () => {
+      const found = products.filter((p) => p.state === state.value && p.category === category.value);
+      fill(list, '', found.map((p) => [p.id, `${p.name} (${formatINR(p.price)})`]));
+      list.disabled = !found.length;
+      add.disabled = true;
+    });
+    list.addEventListener('change', () => { add.disabled = !list.value; });
+    add.addEventListener('click', async () => {
+      const p = products.find((x) => x.id === Number(list.value));
+      try {
+        await apiRequest('/admin/banners', {
+          method: 'POST',
+          body: JSON.stringify({
+            badge: '✦ HANDCRAFTED IN INDIA', title: p.name, subtitle: `${p.category} • ${p.state}`,
+            price_text: `From ${formatINR(p.price)}`, image: p.image,
+            link: `product-details.html?id=${p.id}`, theme: 'maroon'
+          })
+        });
+        showToast('✅ Added to the home banner.');
+        loadAdminBanners();
+      } catch (err) {
+        showToast('❌ ' + err.message);
+      }
+    });
+    auto.addEventListener('change', async () => {
+      try {
+        const res = await apiRequest('/admin/banner-auto', { method: 'POST', body: JSON.stringify({ on: auto.checked }) });
+        showToast('✅ ' + res.message);
+      } catch (err) {
+        showToast('❌ ' + err.message);
+      }
+    });
+  } catch (err) {
+    showToast('❌ ' + err.message);
+  }
+}
+document.addEventListener('DOMContentLoaded', setupBannerPicker);

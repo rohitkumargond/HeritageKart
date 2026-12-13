@@ -68,17 +68,8 @@ async function testDatabaseConnection() {
     await addCol('link', "link VARCHAR(255) DEFAULT 'products.html'");
     await addCol('theme', "theme VARCHAR(40) DEFAULT 'maroon'");
     await addCol('sort_order', 'sort_order INT DEFAULT 0');
-
-    const [rows] = await connection.query('SELECT COUNT(*) AS c FROM banners');
-    if (Number(rows[0].c) === 0) {
-      await connection.query(
-        `INSERT INTO banners (badge, title, subtitle, price_text, image, link, theme, is_active, sort_order) VALUES
-         ('✦ CURATED FOR YOU', 'Jaipur Blue Pottery', 'Hand-glazed cobalt artistry from the pink city', 'From ₹1,599', '/images/blue-pottery.svg', 'products.html?category=Blue%20Pottery', 'maroon', 1, 1),
-         ('✦ HERITAGE DROP', 'Madhubani Masterpieces', 'Hand-painted folk tales on archival paper', 'From ₹2,499', '/images/madhubani-painting.svg', 'products.html?category=Madhubani%20Paintings', 'green', 1, 2),
-         ('✦ NEW ARRIVAL', 'Thanjavur Brass Urli', 'Temple-cast decor for your festive home', 'From ₹2,199', '/images/home-decor.svg', 'products.html?category=Home%20Decor', 'saffron', 1, 3),
-         ('✦ ARTISAN PICK', 'Kashmiri Sozni Shawls', 'Month-long hand embroidery in pure Pashmina', 'From ₹6,499', '/images/kashmiri-shawl.svg', 'products.html?category=Kashmiri%20Shawls', 'plum', 1, 4)`
-      );
-    }
+    await addCol('cta_link', "cta_link VARCHAR(255) DEFAULT ''");
+    await addCol('cta_label', "cta_label VARCHAR(60) DEFAULT ''");
 
     await connection.query(`
       CREATE TABLE IF NOT EXISTS states (

@@ -61,6 +61,14 @@
 
     <!-- Banners: edit the big promo banners shown on the home page -->
     <section id="admBannersTab" class="tab-panel hidden">
+      <div class="card-panel" style="margin-bottom:1rem; display:grid; gap:0.6rem;">
+        <h2>🖼️ Put a Product on the Home Banner</h2>
+        <label><input type="checkbox" id="bnAuto" /> Automatically show new products</label>
+        <select id="bnState" class="form-control" aria-label="State"><option value="">1. Choose state</option></select>
+        <select id="bnCategory" class="form-control" aria-label="Category" disabled><option value="">2. Choose category</option></select>
+        <select id="bnProduct" class="form-control" aria-label="Product" size="5" disabled></select>
+        <button type="button" id="bnAdd" class="btn btn-primary btn-sm" disabled>Show on Banner</button>
+      </div>
       <div class="card-panel" style="margin-bottom:1.4rem;">
         <h2 style="margin-bottom:0.4rem;">🖼️ Home Page Banners</h2>
         <p style="font-size:0.86rem; color:var(--muted); margin-bottom:1rem;">

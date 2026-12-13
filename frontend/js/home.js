@@ -72,43 +72,39 @@ async function loadAdminSlider() {
     const data = await apiRequest('/products/banners');
 
     // Only banners enabled by Admin are displayed.
-    const banners = (data.banners || [])
-      .filter(b => b.is_active === undefined || Number(b.is_active) === 1)
-      .filter(b => b.title && b.image)
-      .slice(0, 8);
-
-    if (banners.length > 0) {
-      renderPromoBanners(banners);
-      return;
+    // Only what the Admin chose, plus new products if the Admin switched that on
+    const [{ products = [] }, { on }] = await Promise.all([apiRequest('/products'), apiRequest('/banner-auto')]);
+    const slide = (p) => ({
+      badge: '✦ HANDCRAFTED IN INDIA', title: p.name, subtitle: `${p.category} • ${p.state}`,
+      price_text: `From ${formatINR(p.price)}`, image: p.image,
+      link: `product-details.html?id=${p.id}`, theme: 'maroon'
+    });
+    const shown = new Set();
+    const banners = [];
+    for (const b of data.banners || []) {
+      const match = /^product-details\.html\?id=(\d+)$/.exec(b.link || '');
+      if (match) {
+        const p = products.find((x) => x.id === Number(match[1]));
+        if (!p) continue; // product was removed
+        shown.add(p.id);
+        banners.push({ ...b, image: p.image, price_text: `From ${formatINR(p.price)}` });
+      } else if (b.title && b.image) {
+        banners.push(b);
+      }
     }
-
-    // Use real products as fallback only if Admin has no active banners.
-    const pdata = await apiRequest('/products');
-    const products = (pdata.products || [])
-      .filter(p => p.image)
-      .slice(0, 5);
-
-    if (products.length) {
-      const fallbackBanners = products.map(p => ({
-        badge: '✦ HANDCRAFTED IN INDIA',
-        title: p.name,
-        subtitle: `${p.category || 'Traditional Craft'} • ${p.state || 'India'}`,
-        price_text: `From ${formatINR(p.price)}`,
-        image: p.image,
-        link: `product-details.html?id=${encodeURIComponent(p.id)}`,
-        theme: 'maroon'
-      }));
-
-      renderPromoBanners(fallbackBanners);
+    if (on) {
+      products.filter((p) => !shown.has(p.id)).sort((a, b) => b.id - a.id).slice(0, 3)
+        .forEach((p) => banners.unshift(slide(p)));
+    }
+    if (banners.length) {
+      renderPromoBanners(banners.slice(0, 8));
     } else {
       stage.innerHTML = `
         <div class="promo-empty">
           <h3>Discover India's Heritage</h3>
           <p>Beautiful handcrafted treasures are waiting for you.</p>
           <a href="products.html" class="promo-cta">Explore Products →</a>
-        </div>
-      `;
-
+        </div>`;
       if (dots) dots.innerHTML = '';
     }
   } catch (error) {

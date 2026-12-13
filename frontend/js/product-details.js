@@ -300,3 +300,24 @@ function setupReviewSubmission(productId) {
     }
   });
 }
+
+// Real units sold in the last 14 days; shown only when something has sold
+document.addEventListener('DOMContentLoaded', () => {
+  const id = new URLSearchParams(window.location.search).get('id');
+  if (!id) return;
+  const show = async () => {
+    const title = document.querySelector('main h1');
+    if (!title) return;
+    try {
+      const { sold } = await apiRequest(`/sold/${encodeURIComponent(id)}`);
+      let line = document.getElementById('soldCount');
+      if (!line) {
+        title.insertAdjacentHTML('afterend', '<p id="soldCount" class="sold-count"></p>');
+        line = document.getElementById('soldCount');
+      }
+      line.textContent = sold > 0 ? `🔥 ${sold} sold in the last 2 weeks` : '';
+    } catch { /* the page works without this line */ }
+  };
+  setTimeout(show, 1500);
+  setInterval(show, 30000);
+});

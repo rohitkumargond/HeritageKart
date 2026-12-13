@@ -3734,3 +3734,13 @@ footer .footer-bottom, footer .footer-bar { color: #F1DFC6; background: transpar
   footer form { max-width: 100%; }
   footer input { min-width: 0; flex: 1 1 0; }
 }
+
+.sold-count:empty { display:none; }
+.sold-count { font-size:0.85rem; font-weight:700; color:#B4530A; margin:0.3rem 0; }
+.lang-select { padding:0.45rem 0.7rem; border-radius:999px; border:1px solid rgba(255,255,255,0.4); background:#4A1024; color:#F6E9D8; }
+body { top:0 !important; }
+.goog-te-banner-frame, body > .skiptranslate { display:none !important; }
+@media (max-width: 640px) {
+  .hide-sm { display:none; }
+  .navbar .cart-pill { display:none !important; }
+}

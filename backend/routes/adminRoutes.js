@@ -106,4 +106,15 @@ router.get('/deliveries', async (req, res) => {
   }
 });
 
+router.post('/banner-auto', async (req, res) => {
+  const on = req.body.on ? 1 : 0;
+  try {
+    await require('../config/db').pool.query(
+      'INSERT INTO site_sale (id, percent) VALUES (2, ?) ON DUPLICATE KEY UPDATE percent = ?', [on, on]);
+    return res.json({ success: true, message: on ? 'New products will now show in the banner.' : 'Only your chosen banners will show.' });
+  } catch (error) {
+    return res.status(500).json({ success: false, message: 'Failed to save the setting.' });
+  }
+});
+
 module.exports = router;

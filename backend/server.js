@@ -28,6 +28,27 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
 // Uploaded images are served from the database
+app.get('/api/sold/:id', async (req, res) => {
+  try {
+    const [[row]] = await require('./config/db').pool.query(
+      `SELECT COALESCE(SUM(oi.quantity), 0) AS sold FROM order_items oi INNER JOIN orders o ON o.id = oi.order_id
+       WHERE oi.product_id = ? AND o.order_status <> 'Cancelled' AND o.created_at >= NOW() - INTERVAL 14 DAY`,
+      [Number(req.params.id) || 0]);
+    res.json({ success: true, sold: Number(row.sold) });
+  } catch {
+    res.json({ success: true, sold: 0 });
+  }
+});
+
+app.get('/api/banner-auto', async (req, res) => {
+  try {
+    const [[row]] = await require('./config/db').pool.query('SELECT percent FROM site_sale WHERE id = 2');
+    res.json({ success: true, on: Boolean(row && row.percent) });
+  } catch {
+    res.json({ success: true, on: false });
+  }
+});
+
 app.get('/api/sale', async (req, res) => {
   try {
     const [[row]] = await require('./config/db').pool.query('SELECT percent FROM site_sale WHERE id = 1');
