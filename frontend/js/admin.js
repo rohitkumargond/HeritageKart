@@ -604,3 +604,40 @@ document.getElementById('setPasswordForm')?.addEventListener('submit', async (e)
     showToast('❌ ' + err.message);
   }
 });
+
+document.getElementById('saleForm')?.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  try {
+    const res = await apiRequest('/admin/sale', { method: 'POST', body: JSON.stringify({ percent: Number(e.target.percent.value) }) });
+    showToast('🎉 ' + res.message);
+  } catch (err) {
+    showToast('❌ ' + err.message);
+  }
+});
+
+async function loadDeliveries() {
+  const box = document.getElementById('deliveryList');
+  if (!box) return;
+  try {
+    const { orders } = await apiRequest('/admin/deliveries');
+    box.innerHTML = orders.map((o) => `
+      <p>${escapeHTML(o.order_code)} • ${formatINR(o.total_amount)}
+        <button type="button" class="btn btn-green btn-sm" data-id="${o.id}">✓ Mark Delivered</button></p>`).join('')
+      || '<p>No orders are out for delivery.</p>';
+    box.querySelectorAll('button').forEach((btn) => btn.addEventListener('click', async () => {
+      try {
+        const res = await apiRequest(`/admin/orders/${btn.dataset.id}/status`, {
+          method: 'PUT',
+          body: JSON.stringify({ order_status: 'Delivered' })
+        });
+        showToast('✅ ' + res.message);
+        loadDeliveries();
+      } catch (err) {
+        showToast('❌ ' + err.message);
+      }
+    }));
+  } catch (err) {
+    box.textContent = err.message;
+  }
+}
+document.addEventListener('DOMContentLoaded', loadDeliveries);

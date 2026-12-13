@@ -80,4 +80,29 @@ router.delete('/states/:id', deleteAdminState);
 
 router.post('/users/password', require('../controllers/adminController').setUserPassword);
 
+router.post('/sale', async (req, res) => {
+  const percent = Number(req.body.percent);
+  if (!Number.isInteger(percent) || percent < 0 || percent > 90) {
+    return res.status(400).json({ success: false, message: 'Enter a whole number from 0 to 90.' });
+  }
+  try {
+    await require('../config/db').pool.query(
+      'INSERT INTO site_sale (id, percent) VALUES (1, ?) ON DUPLICATE KEY UPDATE percent = ?', [percent, percent]);
+    return res.json({ success: true, message: percent ? `${percent}% off is now live on all products.` : 'Sale ended.' });
+  } catch (error) {
+    console.error('Sale Error:', error);
+    return res.status(500).json({ success: false, message: 'Failed to save the sale.' });
+  }
+});
+
+router.get('/deliveries', async (req, res) => {
+  try {
+    const [orders] = await require('../config/db').pool.query(
+      "SELECT id, order_code, total_amount FROM orders WHERE order_status = 'Out for Delivery' ORDER BY id");
+    return res.json({ success: true, orders });
+  } catch (error) {
+    return res.status(500).json({ success: false, message: 'Failed to load deliveries.' });
+  }
+});
+
 module.exports = router;

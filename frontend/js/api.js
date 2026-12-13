@@ -320,7 +320,6 @@ function createProductCardHTML(product) {
           <img loading="lazy" decoding="async" src="${escapeHTML(product.image)}" alt="${escapeHTML(product.name)}" onerror="this.onerror=null;this.src='/images/home-decor.svg';" />
         </a>
         <span class="product-state-tag">📍 ${escapeHTML(product.state)}</span>
-        ${product.is_new_for_seller ? '<span class="product-new-tag">NEW</span>' : ''}
         <button type="button" class="wishlist-float-btn wishlist-btn" data-id="${product.id}" title="Save to Wishlist">
           ${wishlisted ? '❤️' : '🤍'}
         </button>
@@ -524,8 +523,8 @@ function initAssistantWidget() {
     } else if (/ship|delivery|eta|pincode|track/.test(lower)) {
       reply = 'Insured delivery is FREE above ₹1,999 (₹150 below). Enter your PIN on any product page for an estimated arrival date.';
       action = '<a class="assistant-link" href="dashboard.html">Track Your Order →</a>';
-    } else if (/return|cancel|refund/.test(lower)) {
-      reply = 'You can cancel an order before the seller processes it. After that, open a Return Request from your Orders tab — the seller reviews it with the product photo.';
+    } else if (/cancel|refund/.test(lower)) {
+      reply = 'You can cancel an order before the seller processes it, from your Orders tab.';
       action = '<a class="assistant-link" href="dashboard.html">Manage Orders →</a>';
     } else if (/seller|verification|kyc|field|gi|authentic/.test(lower)) {
       reply = 'Every seller completes Admin-verified KYC before listing. Each craft carries an authenticity code — that is our authenticity promise.';
@@ -534,7 +533,7 @@ function initAssistantWidget() {
       reply = 'One login for everyone: Buyers shop, Sellers list crafts, and Admin / Support / Field Officers / FinOps run operations from their own portals.';
       action = '<a class="assistant-link" href="login.html">Sign In →</a>';
     } else {
-      reply = "I can help with crafts, ordering, coupons, shipping, returns and seller verification. Try asking 'suggest a gift under ₹2,000' or 'how do I track my order'.";
+      reply = "I can help with crafts, ordering, coupons, shipping and seller verification. Try asking 'suggest a gift under ₹2,000' or 'how do I track my order'.";
       action = '<a class="assistant-link" href="products.html">Browse All Crafts →</a>';
     }
 
@@ -1050,12 +1049,11 @@ const VERIFIED_TICK = '<span class="verified-tick" title="Verified seller" aria-
 
 // Bottom-bar buttons for staff: [tab id, label, icon]
 const STAFF_NAVS = {
-  seller: ['seller.html', [['sCatalogTab', 'Listings', '🧺'], ['sOrdersTab', 'Orders', '📦'], ['sReturnsTab', 'Returns', '↩️'],
+  seller: ['seller.html', [['sCatalogTab', 'Listings', '🧺'], ['sOrdersTab', 'Orders', '📦'],
     ['sPaymentsTab', 'Payments', '💰'], ['sKycTab', 'KYC', '🪪'], ['sSupportTab', 'Support', '💬']]],
   admin: ['admin.html', [['admKycTab', 'KYC', '🪪'], ['admBannersTab', 'Banners', '🖼️'], ['admStatesTab', 'States', '🗺️'],
     ['admPromosTab', 'Promos', '🏷️'], ['admDisputesTab', 'Disputes', '⚖️'], ['admAuditTab', 'Audit', '📜']]],
-  finops: ['finops.html', [['finFraudTab', 'Fraud', '🚨'], ['finAmlTab', 'AML', '🛡️'], ['finPayoutTab', 'Payouts', '💸'],
-    ['finReturnsTab', 'Returns', '↩️'], ['finTelTab', 'Logs', '📜'], ['finTxnTab', 'Txns', '💳']]],
+  finops: ['finops.html', [['finFraudTab', 'Fraud', '🚨'], ['finAmlTab', 'AML', '🛡️'], ['finPayoutTab', 'Payouts', '💸'], ['finTelTab', 'Logs', '📜'], ['finTxnTab', 'Txns', '💳']]],
   support: ['support.html', [['top', 'Tickets', '🎫'], ['supSearch', 'Search', '🔍'], ['alerts', 'Alerts', '🔔']]]
 };
 
@@ -1124,3 +1122,16 @@ async function shrinkImage(file, max = 1200) {
     return file;
   }
 }
+
+// Set to false to remove the Project link from every page
+const SHOW_PROJECT_PAGE = true;
+
+document.addEventListener('DOMContentLoaded', async () => {
+  const bottom = document.querySelector('footer .footer-legal');
+  if (SHOW_PROJECT_PAGE && bottom) bottom.insertAdjacentHTML('beforeend', '<a href="project.html">📘 Project</a>');
+  try {
+    const { percent } = await apiRequest('/sale');
+    if (percent > 0) document.body.insertAdjacentHTML('afterbegin',
+      `<div class="top-strip">🎉 ${Number(percent)}% OFF on all products, live now!</div>`);
+  } catch { /* no strip if the sale can't be read */ }
+});

@@ -1,3 +1,4 @@
+const { SALE_PRICE } = require('../utils/sale');
 // ============================================================================
 // Enterprise Buyer Orders, Escrow, Invoices & Returns Controller (orderController.js)
 // Strictly accessible to authenticated Buyers. Handles Cart & Direct Buy
@@ -46,7 +47,7 @@ async function placeOrder(req, res) {
       isDirectBuy = true;
       const qty = Math.max(1, Number(directItem.quantity) || 1);
       const [prodRows] = await connection.query(
-        `SELECT p.id AS product_id, p.seller_id, p.name, p.price, p.stock
+        `SELECT p.id AS product_id, p.seller_id, p.name, ${SALE_PRICE} AS price, p.stock
          FROM products p
          INNER JOIN sellers s ON p.seller_id = s.id
          WHERE p.id = ? AND p.is_locked = 0 AND s.kyc_status = 'verified'
@@ -61,7 +62,7 @@ async function placeOrder(req, res) {
       orderLineItems = [{ ...prodRows[0], quantity: qty }];
     } else {
       const [cartRows] = await connection.query(
-        `SELECT c.product_id, c.quantity, p.seller_id, p.name, p.price, p.stock
+        `SELECT c.product_id, c.quantity, p.seller_id, p.name, ${SALE_PRICE} AS price, p.stock
          FROM cart c
          INNER JOIN products p ON c.product_id = p.id
          INNER JOIN sellers s ON p.seller_id = s.id
@@ -448,10 +449,11 @@ async function cancelBuyerOrder(req, res) {
       });
     }
 
-    await pool.query(
-      "UPDATE orders SET order_status = 'Cancelled', seller_fulfillment_status = 'cancelled', cancellation_reason = ?, escrow_status = 'refunded' WHERE id = ?",
+    const [cancelled] = await pool.query(
+      "UPDATE orders SET order_status = 'Cancelled', seller_fulfillment_status = 'cancelled', cancellation_reason = ?, escrow_status = 'refunded' WHERE id = ? AND order_status = 'Ordered'",
       [reason, orderId]
     );
+    if (cancelled.affectedRows) await require('../utils/ledger').reverseSellerEarnings(pool, orderId);
 
     await logAudit(pool, {
       actorId: req.user.id,
@@ -495,7 +497,7 @@ async function getBuyerLedger(req, res) {
 async function getBuyerWishlist(req, res) {
   try {
     const [items] = await pool.query(
-      `SELECT p.id, p.name, p.mrp, p.price, p.stock, p.image, p.state, p.category,
+      `SELECT p.id, p.name, p.mrp, ${SALE_PRICE} AS price, p.stock, p.image, p.state, p.category,
               p.artisan_name, p.is_new_for_seller, s.kyc_status AS seller_kyc_status
        FROM wishlists w
        INNER JOIN products p ON w.product_id = p.id

@@ -46,7 +46,6 @@ async function loadProductDetails(productId) {
       <div class="detail-grid">
         <div class="detail-image-card">
           <img src="${escapeHTML(p.image)}" alt="${escapeHTML(p.name)}" onerror="this.onerror=null;this.src='/images/home-decor.svg';" />
-          ${p.is_new_for_seller ? '<span class="product-new-tag">NEW ARRIVAL</span>' : ''}
         </div>
 
         <div class="detail-info-card">
@@ -74,7 +73,7 @@ async function loadProductDetails(productId) {
             <span class="avatar-dot" style="background:var(--gold-soft);">👨‍🎨</span>
             <div style="line-height:1.35;">
               <strong style="font-size:0.95rem;">
-                ${escapeHTML(p.store_name || p.artisan_name)}${p.seller_kyc_status === 'verified' ? VERIFIED_TICK : ''}
+                ${escapeHTML(p.store_name || p.artisan_name)}
                 ${p.seller_kyc_status === 'verified' ? '<span class="verified-tick" title="Verified Seller">✓</span>' : ''}
               </strong>
               <div style="font-size:0.8rem; color:var(--muted);">📍 ${escapeHTML(p.state)}</div>

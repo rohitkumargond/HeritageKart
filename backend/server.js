@@ -28,6 +28,15 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
 // Uploaded images are served from the database
+app.get('/api/sale', async (req, res) => {
+  try {
+    const [[row]] = await require('./config/db').pool.query('SELECT percent FROM site_sale WHERE id = 1');
+    res.json({ success: true, percent: row ? row.percent : 0 });
+  } catch {
+    res.json({ success: true, percent: 0 });
+  }
+});
+
 app.get('/media/:id', require('./utils/mediaStore').serveFile);
 
 // Static Public Assets & Frontend HTML/CSS/JS

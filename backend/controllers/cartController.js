@@ -1,3 +1,4 @@
+const { SALE_PRICE } = require('../utils/sale');
 // ============================================================================
 // Enterprise Cart, Coupons & Gift Cards Controller (cartController.js)
 // Strictly accessible to authenticated Buyers (Guests & non-buyers blocked).
@@ -19,14 +20,14 @@ async function fetchBuyerCartData(userId) {
       p.seller_id,
       p.name,
       p.mrp,
-      p.price,
+      ${SALE_PRICE} AS price,
       p.stock,
       p.image,
       p.state,
       p.category,
       p.dispatch_hours,
       p.dispatch_minutes,
-      (p.price * c.quantity) AS item_subtotal
+      (${SALE_PRICE} * c.quantity) AS item_subtotal
     FROM cart c
     INNER JOIN products p ON c.product_id = p.id
     INNER JOIN sellers s ON p.seller_id = s.id

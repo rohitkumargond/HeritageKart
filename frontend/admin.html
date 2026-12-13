@@ -37,6 +37,11 @@
       <div class="stat-card"><span>Total Orders</span><h3 id="kpiOrders">0</h3></div>
     </div>
 
+    <div class="card-panel" style="margin-bottom:1.5rem;">
+      <h2 style="margin-bottom:0.6rem;">🚚 Confirm Deliveries</h2>
+      <div id="deliveryList">Loading...</div>
+    </div>
+
     <form id="setPasswordForm" class="card-panel" style="margin-bottom:1.5rem;">
       <h2 style="margin-bottom:0.6rem;">🔑 Set a User's Password</h2>
       <input name="email" type="email" class="form-control" placeholder="Seller or buyer email" required />
@@ -129,6 +134,11 @@
 
     <!-- 2. Promos, Broadcasts & Gift Cards -->
     <section id="admPromosTab" class="tab-panel hidden">
+      <form id="saleForm" class="card-panel" style="margin-bottom:1rem;">
+        <h2 style="margin-bottom:0.6rem;">🎉 Sale on All Products</h2>
+        <input name="percent" type="number" min="0" max="90" class="form-control" placeholder="Discount %, e.g. 50 (0 ends the sale)" style="margin-bottom:0.6rem;" required />
+        <button type="submit" class="btn btn-primary btn-sm">Apply</button>
+      </form>
       <div class="card-panel" style="margin-bottom:1.5rem;">
         <h2 style="margin-bottom:0.4rem;">🏠 Home Page Banner Preview</h2>
         <p style="font-size:0.86rem; color:var(--muted); margin-bottom:0.75rem;">

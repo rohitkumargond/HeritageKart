@@ -126,6 +126,8 @@ async function testDatabaseConnection() {
       )
     `);
 
+    await connection.query('CREATE TABLE IF NOT EXISTS site_sale (id INT PRIMARY KEY, percent INT NOT NULL DEFAULT 0)');
+
     connection.release();
   } catch (error) {
     console.error('❌ MySQL connection failed:', error.message);

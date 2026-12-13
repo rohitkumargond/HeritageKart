@@ -106,24 +106,13 @@ function renderOrderCard(order) {
     )
     .join('');
 
-  const returnsHtml = (order.returns || [])
-    .map(
-      (r) => `
-      <div class="alert alert-info" style="margin-top:0.6rem; margin-bottom:0; font-size:0.83rem;">
-        🔄 Return #${r.id}: <strong>${escapeHTML(r.status)}</strong> — "${escapeHTML(r.reason)}"
-        ${r.rejection_reason ? `<br />Seller Note: ${escapeHTML(r.rejection_reason)}` : ''}
-      </div>
-    `
-    )
-    .join('');
+  const returnsHtml = '';
 
   const cancelBtn = canCancelOrder(order)
     ? `<button type="button" class="btn btn-outline btn-sm cancel-btn" data-id="${order.id}" data-code="${escapeHTML(order.order_code)}">✕ Cancel Order</button>`
     : '';
 
-  const returnBtn = canRequestReturn(order)
-    ? `<button type="button" class="btn btn-outline btn-sm return-btn" data-id="${order.id}">↩️ Request Return</button>`
-    : '';
+  const returnBtn = '';
 
   return `
     <div class="order-card card-panel">

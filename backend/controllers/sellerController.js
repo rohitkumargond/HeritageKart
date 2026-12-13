@@ -324,7 +324,7 @@ async function createSellerProduct(req, res) {
 
     return res.status(201).json({
       success: true,
-      message: 'Product published live with exclusive NEW badge!',
+      message: 'Product published live!',
       productId: prodRes.insertId
     });
   } catch (error) {
@@ -484,10 +484,16 @@ async function cancelSellerOrder(req, res) {
     const order = check[0];
     await connection.beginTransaction();
 
-    await connection.query(
-      "UPDATE orders SET order_status = 'Cancelled', seller_fulfillment_status = 'cancelled', cancellation_reason = ? WHERE id = ?",
+    const [cancelled] = await connection.query(
+      "UPDATE orders SET order_status = 'Cancelled', seller_fulfillment_status = 'cancelled', cancellation_reason = ? WHERE id = ? AND order_status IN ('Ordered', 'Processed')",
       [reason, orderId]
     );
+    if (!cancelled.affectedRows) {
+      await connection.rollback();
+      connection.release();
+      return res.status(400).json({ success: false, message: 'This order can no longer be cancelled.' });
+    }
+    await require('../utils/ledger').reverseSellerEarnings(connection, orderId);
 
     const ticketNumber = `TKT-CXL-${Math.floor(1000 + Math.random() * 9000)}`;
     const [tktRes] = await connection.query(

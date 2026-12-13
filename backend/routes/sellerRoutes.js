@@ -66,4 +66,24 @@ router.post('/orders/:orderId/cancel', cancelSellerOrder);
 router.post('/returns/:returnId/decision', handleReturnRequest);
 router.post('/withdrawals', requestWithdrawal);
 
+// Seller moves a packed order along; only the Admin can mark it Delivered
+router.post('/orders/:orderId/advance', async (req, res) => {
+  const steps = { Dispatched: 'Processed', 'Out for Delivery': 'Dispatched' };
+  const next = req.body.status;
+  if (!Object.hasOwn(steps, next)) return res.status(400).json({ success: false, message: 'Invalid status.' });
+  try {
+    const { pool } = require('../config/db');
+    const [result] = await pool.query(
+      `UPDATE orders SET order_status = ? WHERE id = ? AND order_status = ? AND id IN
+       (SELECT oi.order_id FROM order_items oi INNER JOIN sellers s ON s.id = oi.seller_id WHERE s.user_id = ?)`,
+      [next, Number(req.params.orderId), steps[next], req.user.id]
+    );
+    if (!result.affectedRows) return res.status(400).json({ success: false, message: 'Order cannot move to that step.' });
+    return res.json({ success: true, message: `Order marked ${next}.` });
+  } catch (error) {
+    console.error('Advance Order Error:', error);
+    return res.status(500).json({ success: false, message: 'Failed to update the order.' });
+  }
+});
+
 module.exports = router;

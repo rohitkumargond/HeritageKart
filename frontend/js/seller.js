@@ -268,7 +268,9 @@ function renderSellerOrders(orders) {
             <button type="button" class="btn btn-danger btn-sm cancel-ord-btn" data-id="${o.id}" data-code="${escapeHTML(o.order_code)}">✕ Cancel</button>
           </div>
         `
-            : `<small style="color:var(--muted);">${o.cancellation_reason ? 'Cancel reason: ' + escapeHTML(o.cancellation_reason) : 'Fulfillment handled.'}</small>`
+            : `<small style="color:var(--muted);">${o.cancellation_reason ? 'Cancel reason: ' + escapeHTML(o.cancellation_reason) : 'Fulfillment handled.'}</small>
+            ${o.order_status === 'Processed' ? `<button type="button" class="btn btn-green btn-sm advance-ord-btn" data-id="${o.id}" data-next="Dispatched">🚚 Mark Dispatched</button>` : ''}
+            ${o.order_status === 'Dispatched' ? `<button type="button" class="btn btn-green btn-sm advance-ord-btn" data-id="${o.id}" data-next="Out for Delivery">🛵 Out for Delivery</button>` : ''}`
         }
       </div>
     `
@@ -279,6 +281,21 @@ function renderSellerOrders(orders) {
     btn.addEventListener('click', async () => {
       try {
         const res = await apiRequest(`/seller/orders/${btn.dataset.id}/process`, { method: 'POST' });
+        showToast('✅ ' + res.message);
+        loadSellerDashboard();
+      } catch (err) {
+        showToast('❌ ' + err.message);
+      }
+    });
+  });
+
+  listEl.querySelectorAll('.advance-ord-btn').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      try {
+        const res = await apiRequest(`/seller/orders/${btn.dataset.id}/advance`, {
+          method: 'POST',
+          body: JSON.stringify({ status: btn.dataset.next })
+        });
         showToast('✅ ' + res.message);
         loadSellerDashboard();
       } catch (err) {
