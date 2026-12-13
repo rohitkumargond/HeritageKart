@@ -76,7 +76,7 @@ router.put('/banners/:id/toggle', toggleBanner);
 router.get('/states', getAdminStates);
 router.post('/states', addAdminState);
 router.delete('/states/:id', deleteAdminState);
-router.post('/reset', resetProject);
+// Project reset is switched off while the site is in use
 
 router.post('/users/password', require('../controllers/adminController').setUserPassword);
 
