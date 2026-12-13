@@ -347,6 +347,9 @@ async function updateSellerProduct(req, res) {
 
     const productId = Number(req.params.id);
     const { mrp, price, stock, dispatch_hours, dispatch_minutes, state } = req.body;
+    const category = String(req.body.category || '').trim().slice(0, 60) || null;
+    // Only accept photos that came through our own upload
+    const image = /^\/media\/[a-f0-9]{32}$/.test(req.body.image || '') ? req.body.image : null;
 
     if (state && state.trim().toLowerCase() !== seller.registered_state.trim().toLowerCase()) {
       return res.status(403).json({
@@ -361,7 +364,9 @@ async function updateSellerProduct(req, res) {
            price = COALESCE(?, price),
            stock = COALESCE(?, stock),
            dispatch_hours = COALESCE(?, dispatch_hours),
-           dispatch_minutes = COALESCE(?, dispatch_minutes)
+           dispatch_minutes = COALESCE(?, dispatch_minutes),
+           category = COALESCE(?, category),
+           image = COALESCE(?, image)
        WHERE id = ? AND seller_id = ?`,
       [
         mrp !== undefined ? Number(mrp) : null,
@@ -369,6 +374,8 @@ async function updateSellerProduct(req, res) {
         stock !== undefined ? Number(stock) : null,
         dispatch_hours !== undefined ? Number(dispatch_hours) : null,
         dispatch_minutes !== undefined ? Number(dispatch_minutes) : null,
+        category,
+        image,
         productId,
         seller.id
       ]

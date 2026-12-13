@@ -59,6 +59,17 @@
             <div class="form-group"><label>Live Stock</label><input id="spStock" type="number" min="0" class="form-control" required /></div>
             <div class="form-group"><label>Dispatch Lead Hours</label><input id="spHours" type="number" min="1" value="24" class="form-control" required /></div>
             <div class="form-group"><label>Dispatch Minutes</label><input id="spMinutes" type="number" min="0" max="59" value="0" class="form-control" required /></div>
+            <div class="form-group"><label>Category</label>
+              <select id="spCategory" class="form-control" required>
+                <option value="">Choose category</option>
+                <option value="Textiles">Textiles</option>
+                <option value="Paintings">Paintings &amp; Art</option>
+                <option value="Pottery">Pottery</option>
+                <option value="Jewellery">Jewellery</option>
+                <option value="Home Decor">Home Decor</option>
+                <option value="Toys">Toys &amp; Gifts</option>
+              </select>
+            </div>
             <div class="form-group">
               <label>Artwork Image</label>
               <input type="file" id="spImage" class="form-control" accept="image/*" />

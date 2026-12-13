@@ -140,6 +140,10 @@ function renderSellerProducts(products) {
             <img src="${escapeHTML(p.image)}" alt="${escapeHTML(p.name)}" class="zoomable" data-full="${escapeHTML(p.image)}" title="Click to enlarge" onerror="this.onerror=null;this.src='/images/home-decor.svg';" />
             <strong>${escapeHTML(p.name)}</strong>
           </div>
+          <div style="display:grid; gap:0.35rem; margin-top:0.4rem; min-width:180px;">
+            <select class="form-control edit-category" data-id="${p.id}" aria-label="Category">${categoryOptions(p.category)}</select>
+            <label style="font-size:0.75rem;">Change photo <input type="file" class="edit-image" data-id="${p.id}" accept="image/*" /></label>
+          </div>
         </td>
         <td>${escapeHTML(p.state)}</td>
         <td>
@@ -179,12 +183,16 @@ function renderSellerProducts(products) {
       const stock = Number(tbody.querySelector(`.edit-stock[data-id="${id}"]`).value);
       const dispatch_hours = Number(tbody.querySelector(`.edit-hours[data-id="${id}"]`).value);
       const dispatch_minutes = Number(tbody.querySelector(`.edit-minutes[data-id="${id}"]`).value);
+      const category = tbody.querySelector(`.edit-category[data-id="${id}"]`).value || undefined;
+      const file = tbody.querySelector(`.edit-image[data-id="${id}"]`).files[0];
       try {
+        const image = file ? await uploadProductPhoto(file) : undefined;
         const res = await apiRequest(`/seller/products/${id}`, {
           method: 'PUT',
-          body: JSON.stringify({ price, stock, dispatch_hours, dispatch_minutes })
+          body: JSON.stringify({ price, stock, dispatch_hours, dispatch_minutes, category, image })
         });
         showToast('✅ ' + res.message);
+        if (image) loadSellerDashboard();
       } catch (err) {
         showToast('❌ ' + err.message);
       }
@@ -564,7 +572,7 @@ document.getElementById('kycSubmitForm').addEventListener('submit', async (e) =>
           price: Number(document.getElementById('spPrice').value),
           stock: Number(document.getElementById('spStock').value),
           state: sellerStateCache?.registered_state || '',
-          category: sellerStateCache?.craft_discipline || 'Handicrafts',
+          category: document.getElementById('spCategory').value,
           dispatch_hours: Number(document.getElementById('spHours').value),
           dispatch_minutes: Number(document.getElementById('spMinutes').value),
           image: imageUrl,
@@ -695,4 +703,28 @@ async function loadSellerTickets() {
       });
     });
   } catch {}
+}
+
+// Values match the home page category tabs
+const PRODUCT_CATEGORIES = [['Textiles', 'Textiles'], ['Paintings', 'Paintings & Art'], ['Pottery', 'Pottery'],
+  ['Jewellery', 'Jewellery'], ['Home Decor', 'Home Decor'], ['Toys', 'Toys & Gifts']];
+
+function categoryOptions(current) {
+  const known = PRODUCT_CATEGORIES.some(([value]) => value === current);
+  const first = known ? '' : '<option value="" selected>Choose category</option>';
+  return first + PRODUCT_CATEGORIES.map(([value, label]) =>
+    `<option value="${value}" ${value === current ? 'selected' : ''}>${label}</option>`).join('');
+}
+
+async function uploadProductPhoto(file) {
+  const formData = new FormData();
+  formData.append('image', await shrinkImage(file));
+  const res = await fetch(`${API_BASE_URL}/seller/upload-image`, {
+    method: 'POST',
+    headers: { Authorization: 'Bearer ' + getAuthToken() },
+    body: formData
+  });
+  const data = await res.json();
+  if (!res.ok || !data.success) throw new Error(data.message || 'Image upload failed.');
+  return data.imageUrl;
 }
