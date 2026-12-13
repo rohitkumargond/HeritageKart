@@ -47,7 +47,7 @@ async function getFinopsDashboard(req, res) {
        ORDER BY rr.created_at DESC`
     );
 
-    const [telemetry] = await pool.query('SELECT * FROM audit_logs ORDER BY created_at DESC LIMIT 40');
+    const [telemetry] = await pool.query(`SELECT * FROM audit_logs WHERE action NOT LIKE '%LOGIN%' ORDER BY created_at DESC LIMIT 40`);
 
     return res.status(200).json({
       success: true,

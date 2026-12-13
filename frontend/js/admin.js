@@ -652,7 +652,7 @@ async function setupBannerPicker() {
   };
   try {
     const { products } = await apiRequest('/products');
-    auto.checked = (await apiRequest('/banner-auto')).on;
+    apiRequest('/banner-auto').then((r) => { auto.checked = r.on; }).catch(() => {});
     const unique = (rows, key) => [...new Set(rows.map((p) => p[key]))].sort().map((v) => [v, v]);
     fill(state, '<option value="">1. Choose state</option>', unique(products, 'state'));
     state.addEventListener('change', () => {
@@ -665,7 +665,8 @@ async function setupBannerPicker() {
       const found = products.filter((p) => p.state === state.value && p.category === category.value);
       fill(list, '', found.map((p) => [p.id, `${p.name} (${formatINR(p.price)})`]));
       list.disabled = !found.length;
-      add.disabled = true;
+      list.selectedIndex = found.length ? 0 : -1; // first product is ready to add
+      add.disabled = !found.length;
     });
     list.addEventListener('change', () => { add.disabled = !list.value; });
     add.addEventListener('click', async () => {

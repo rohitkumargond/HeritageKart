@@ -315,7 +315,7 @@ async function addProductReview(req, res) {
 async function getPublicBanners(req, res) {
   try {
     const [rows] = await pool.query(
-      'SELECT id, badge, title, subtitle, price_text, image, link, cta_link, cta_label, theme FROM banners WHERE is_active = 1 ORDER BY sort_order ASC, id ASC LIMIT 8'
+      'SELECT id, badge, title, subtitle, price_text, image, link, cta_link, cta_label, theme FROM banners WHERE is_active = 1 ORDER BY sort_order ASC, id DESC LIMIT 8'
     );
     const banners = rows.map((b) => ({
       ...b,

@@ -36,7 +36,7 @@ async function getAdminDashboard(req, res) {
     const [coupons] = await pool.query('SELECT * FROM coupons ORDER BY id DESC');
     const [giftCards] = await pool.query('SELECT * FROM gift_cards ORDER BY id DESC');
     const [announcements] = await pool.query('SELECT * FROM announcements ORDER BY created_at DESC');
-    const [auditLogs] = await pool.query('SELECT * FROM audit_logs ORDER BY created_at DESC LIMIT 40');
+    const [auditLogs] = await pool.query(`SELECT * FROM audit_logs WHERE action NOT LIKE '%LOGIN%' ORDER BY created_at DESC LIMIT 40`);
     const [escalatedTickets] = await pool.query(
       "SELECT * FROM support_tickets WHERE priority IN ('high', 'critical') ORDER BY created_at DESC LIMIT 20"
     );
